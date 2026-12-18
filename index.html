@@ -122,7 +122,7 @@
     }
 
     .evil-girl {
-      left: 12%;
+      left: 0;
       top: 43%;
       width: 56%;
       z-index: 2;
@@ -212,6 +212,14 @@
       }
     }
   </style>
+  <!-- Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-84ZGDC2S1H"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-84ZGDC2S1H');
+  </script>
 </head>
 <body>
   <script>document.documentElement.classList.add('js');</script>
@@ -259,23 +267,23 @@
 
   <script>
     (function () {
-      var ceil = document.querySelector('.ceil');
-      var floor = document.querySelector('.floor');
-      var stage = document.querySelector('.scenery .stage');
-      var faucet = document.querySelector('.earth-faucet');
-      var girl = document.querySelector('.evil-girl');
-      var paragraphs = Array.prototype.slice.call(document.querySelectorAll('article p'));
+      const ceil = document.querySelector('.ceil');
+      const floor = document.querySelector('.floor');
+      const stage = document.querySelector('.scenery .stage');
+      const faucet = document.querySelector('.earth-faucet');
+      const girl = document.querySelector('.evil-girl');
+      const paragraphs = Array.prototype.slice.call(document.querySelectorAll('article p'));
 
       // How much of each band stays on screen once the room has opened up.
-      var CEIL_KEEP = 0.17;
-      var FLOOR_KEEP = 0.19;
+      const CEIL_KEEP = 0.17;
+      const FLOOR_KEEP = 0.19;
 
-      var vh = 0;
-      var stageTop = 0;
-      var stageBottom = 0;
-      var ceilH = 0;
-      var floorH = 0;
-      var ticking = false;
+      let vh = 0;
+      let stageTop = 0;
+      let stageBottom = 0;
+      let ceilH = 0;
+      let floorH = 0;
+      let ticking = false;
 
       function clamp01(x) {
         return Math.min(1, Math.max(0, x));
@@ -287,7 +295,7 @@
 
       function measure() {
         vh = window.innerHeight;
-        var rect = stage.getBoundingClientRect();
+        const rect = stage.getBoundingClientRect();
         stageTop = rect.top;
         stageBottom = rect.bottom;
         ceilH = ceil.offsetHeight;
@@ -297,19 +305,19 @@
       function update() {
         ticking = false;
 
-        var scrollY = window.scrollY || window.pageYOffset;
-        var maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
+        const scrollY = window.scrollY || window.pageYOffset;
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
 
         // Ceiling and floor open at different speeds, then drift apart
         // slowly for the rest of the page. Neither ever leaves the screen.
-        var ceilOpen = ease(clamp01(scrollY / (vh * 0.85)));
-        var floorOpen = ease(clamp01(scrollY / (vh * 1.25)));
-        var rest = clamp01((scrollY - vh * 1.25) / Math.max(1, maxScroll - vh * 1.25));
+        const ceilOpen = ease(clamp01(scrollY / (vh * 0.85)));
+        const floorOpen = ease(clamp01(scrollY / (vh * 1.25)));
+        const rest = clamp01((scrollY - vh * 1.25) / Math.max(1, maxScroll - vh * 1.25));
 
-        var ceilTravel = stageTop + ceilH - vh * CEIL_KEEP;
-        var floorTravel = vh * (1 - FLOOR_KEEP) - (stageBottom - floorH);
-        var ceilShift = -ceilTravel * ceilOpen - vh * 0.04 * rest;
-        var floorShift = floorTravel * floorOpen + vh * 0.03 * rest;
+        const ceilTravel = stageTop + ceilH - vh * CEIL_KEEP;
+        const floorTravel = vh * (1 - FLOOR_KEEP) - (stageBottom - floorH);
+        const ceilShift = -ceilTravel * ceilOpen - vh * 0.04 * rest;
+        const floorShift = floorTravel * floorOpen + vh * 0.03 * rest;
 
         ceil.style.transform = 'translate3d(0, ' + ceilShift.toFixed(1) + 'px, 0)';
         floor.style.transform = 'translate3d(0, ' + floorShift.toFixed(1) + 'px, 0)';
@@ -319,12 +327,12 @@
         girl.style.transform = 'translate3d(0, ' + (-scrollY * 1.1).toFixed(1) + 'px, 0)';
 
         // Paragraphs pop up only inside the clear window between the bands.
-        var windowTop = stageTop + ceilH + ceilShift;
-        var windowBottom = stageBottom - floorH + floorShift;
-        for (var i = 0; i < paragraphs.length; i++) {
-          var r = paragraphs[i].getBoundingClientRect();
-          var inside = Math.min(r.bottom, windowBottom) - Math.max(r.top, windowTop);
-          var room = Math.min(r.height, windowBottom - windowTop);
+        const windowTop = stageTop + ceilH + ceilShift;
+        const windowBottom = stageBottom - floorH + floorShift;
+        for (let i = 0; i < paragraphs.length; i++) {
+          const r = paragraphs[i].getBoundingClientRect();
+          const inside = Math.min(r.bottom, windowBottom) - Math.max(r.top, windowTop);
+          const room = Math.min(r.height, windowBottom - windowTop);
           paragraphs[i].classList.toggle('visible', room > 0 && inside / room > 0.9);
         }
       }
