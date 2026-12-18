@@ -9,297 +9,344 @@
   <meta name="robots" content="index, follow">
   <title>Here lies ya hopes n dreams</title>
   <style>
+    /*
+     * The page is one painting on white paper: a ceiling on top, a floor at
+     * the bottom, and two creatures in between. Everything is laid out on a
+     * shared "stage" so the composition keeps its proportions on any screen.
+     */
+    :root {
+      --stage-h: 94vh;
+      --stage-w: min(92vw, calc(var(--stage-h) * 1.05));
+      --ceil-h: max(calc(var(--stage-w) * 0.595), calc(var(--stage-h) * 0.5));
+      --floor-h: max(calc(var(--stage-w) * 0.521), calc(var(--stage-h) * 0.56));
+      --ink: #22211d;
+    }
+
+    @supports (height: 1svh) {
+      :root {
+        --stage-h: 94svh;
+      }
+    }
+
     * {
       box-sizing: border-box;
     }
 
-    html {
-      background: #f4f1e8;
+    html,
+    body {
+      background: #ffffff;
     }
 
     body {
       margin: 0;
-      min-height: 100vh;
-      background: #f4f1e8;
-      color: #1d1d1b;
-      font-family: Georgia, "Times New Roman", serif;
+      color: var(--ink);
+      font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Times New Roman", serif;
       overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
     }
 
-    /* ---------- Fixed frame pieces ---------- */
+    ::selection {
+      background: #f5d020;
+      color: var(--ink);
+    }
 
-    .boundary {
+    /* ---------- Shared stage ---------- */
+
+    .layer {
       position: fixed;
-      left: 50%;
-      width: clamp(320px, 75vw, 1600px);
-      transform: translateX(-50%);
-      z-index: 1;
+      inset: 0;
       pointer-events: none;
-      will-change: transform;
     }
 
-    .boundary img {
+    .stage {
+      position: absolute;
+      left: 50%;
+      top: calc((100vh - var(--stage-h)) / 2);
+      width: var(--stage-w);
+      height: var(--stage-h);
+      transform: translateX(-50%);
+    }
+
+    /* ---------- Ceiling and floor: background, never gone ---------- */
+
+    .scenery {
+      z-index: 1;
+    }
+
+    .scenery img {
+      position: absolute;
+      left: 0;
       display: block;
       width: 100%;
-      height: auto;
+      object-fit: cover;
+      object-position: center;
+      will-change: transform;
     }
 
     .ceil {
       top: 0;
+      z-index: 1;
+      height: var(--ceil-h);
     }
 
     .floor {
       bottom: 0;
+      z-index: 2;
+      height: var(--floor-h);
     }
 
-    /* ---------- Floating creatures ---------- */
+    /* ---------- Evil girl and earth faucet ---------- */
 
-    .creature {
-      position: fixed;
-      z-index: 10;
-      pointer-events: none;
-      will-change: transform, opacity;
+    .cast {
+      z-index: 20;
     }
 
-    .creature img {
+    .actor {
+      position: absolute;
+      will-change: transform;
+    }
+
+    .actor img {
       display: block;
       width: 100%;
       height: auto;
-      filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.18));
-    }
-
-    .evil-girl {
-      left: clamp(-30px, 3vw, 80px);
-      top: 30vh;
-      width: clamp(150px, 27vw, 470px);
+      filter: drop-shadow(0 16px 22px rgba(0, 0, 0, 0.16));
     }
 
     .earth-faucet {
-      right: clamp(-40px, 2vw, 70px);
-      top: 22vh;
-      width: clamp(150px, 28vw, 500px);
+      left: 40%;
+      top: 12%;
+      width: 58%;
+      z-index: 1;
+    }
+
+    .evil-girl {
+      left: 12%;
+      top: 43%;
+      width: 56%;
+      z-index: 2;
+    }
+
+    /* Constant bobbing, each at its own speed. Kept on even with reduced
+       motion: the floating is the point of the page. */
+    .earth-faucet img {
+      animation: bob-faucet 4.6s ease-in-out infinite;
     }
 
     .evil-girl img {
-      animation: bob-a 3.2s ease-in-out infinite;
+      animation: bob-girl 2.4s ease-in-out infinite;
     }
 
-    .earth-faucet img {
-      animation: bob-b 4.1s ease-in-out infinite;
+    @keyframes bob-faucet {
+      0%, 100% { transform: translateY(9px); }
+      50%      { transform: translateY(-9px); }
     }
 
-    @keyframes bob-a {
-      0%, 100% { transform: translateY(-10px) rotate(-1.2deg); }
-      50%      { transform: translateY(12px) rotate(1.2deg); }
+    @keyframes bob-girl {
+      0%, 100% { transform: translateY(-11px); }
+      50%      { transform: translateY(11px); }
     }
 
-    @keyframes bob-b {
-      0%, 100% { transform: translateY(12px) rotate(1.4deg); }
-      50%      { transform: translateY(-12px) rotate(-1.4deg); }
-    }
-
-    /* ---------- Scroll content ---------- */
+    /* ---------- The long text ---------- */
 
     main {
       position: relative;
-      z-index: 15;
+      z-index: 10;
+      padding-top: 100vh;
     }
 
-    .hero {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16vh 8vw;
-      text-align: center;
-    }
-
-    .hero h1 {
-      margin: 0;
-      font-size: clamp(1.6rem, 4.5vw, 4rem);
-      font-weight: 400;
-      letter-spacing: 0.14em;
-      line-height: 1.25;
-      max-width: 16ch;
-      transition: opacity 0.55s ease;
-    }
-
-    .scroll-story {
-      padding: 0 6vw 22vh;
-    }
-
-    .story-section {
-      max-width: 68ch;
+    article {
+      width: min(100% - 3rem, calc(var(--stage-w) - 4rem), 62ch);
       margin: 0 auto;
-      padding: 5vh 0;
+      padding: 30vh 0 34vh;
     }
 
-    .story-section p {
-      margin: 0 0 1.35em;
-      font-size: clamp(1rem, 1.55vw, 1.3rem);
+    article p {
+      margin: 0 0 1.6em;
+      font-size: clamp(1.05rem, 0.92rem + 0.32vw, 1.24rem);
       line-height: 1.85;
-      letter-spacing: 0.01em;
+      text-wrap: pretty;
+      hyphens: auto;
+    }
+
+    .js article p {
       opacity: 0;
-      transform: translateY(26px);
-      filter: blur(3px);
-      transition: opacity 0.6s ease, transform 0.6s ease, filter 0.6s ease;
-      will-change: opacity, transform;
+      transform: translateY(18px);
+      filter: blur(4px);
+      transition:
+        opacity 0.45s ease,
+        transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1),
+        filter 0.45s ease;
     }
 
-    .story-section p.visible {
+    .js article p.visible {
       opacity: 1;
-      transform: translateY(0);
-      filter: blur(0);
+      transform: none;
+      filter: none;
     }
 
-    @media (max-width: 720px) {
-      .evil-girl {
-        left: -18vw;
-        top: 34vh;
-        width: 46vw;
-      }
+    /* ---------- Portrait screens: stack the cast taller ---------- */
 
+    @media (max-aspect-ratio: 4/5) {
       .earth-faucet {
-        right: -20vw;
-        top: 27vh;
-        width: 48vw;
+        left: 22%;
+        top: 15%;
+        width: 82%;
       }
 
-      .story-section p {
-        line-height: 1.7;
+      .evil-girl {
+        left: -4%;
+        top: 45%;
+        width: 84%;
+      }
+
+      article p {
+        line-height: 1.75;
       }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .evil-girl img,
-      .earth-faucet img {
-        animation: none;
-      }
-
-      .story-section p,
-      .hero h1 {
+      .js article p {
         transition-duration: 0.01s;
       }
     }
   </style>
 </head>
 <body>
+  <script>document.documentElement.classList.add('js');</script>
 
-  <!-- fixed frame pieces: ceiling and floor -->
-  <div class="boundary ceil" aria-hidden="true">
-    <img src="public/ceil-perfect.png" alt="">
-  </div>
-  <div class="boundary floor" aria-hidden="true">
-    <img src="public/floor-perfect.png" alt="">
+  <!-- ceiling and floor -->
+  <div class="layer scenery" aria-hidden="true">
+    <div class="stage">
+      <img class="ceil" src="public/ceil-red.png" width="739" height="440" alt="">
+      <img class="floor" src="public/floor-framed.png" width="736" height="383" alt="">
+    </div>
   </div>
 
-  <!-- floating creatures -->
-  <div class="creature evil-girl" aria-hidden="true">
-    <img src="public/evil-girl-on-slide-perfect.png" alt="">
-  </div>
-  <div class="creature earth-faucet" aria-hidden="true">
-    <img src="public/earth-faucet-perfect.png" alt="">
+  <!-- evil girl and earth faucet -->
+  <div class="layer cast" aria-hidden="true">
+    <div class="stage">
+      <div class="actor earth-faucet">
+        <img src="public/earth-faucet-perfect.png" width="732" height="614" alt="">
+      </div>
+      <div class="actor evil-girl">
+        <img src="public/evil-girl-on-slide-perfect.png" width="749" height="606" alt="">
+      </div>
+    </div>
   </div>
 
   <main>
-    <section class="hero">
-      <h1>Here lies ya hopes n dreams</h1>
-    </section>
-
-    <section class="scroll-story" aria-label="A long farewell">
-      <div class="story-section">
-        <p>The room begins nowhere in particular. There is a ceiling that swirls in yellow and black, like a vinyl record left too long in the sun, and a floor that opens into a checkered throat, patient and soft as a waiting mouth. Between them, for a while, there is room enough for a girl with pink hair and a small red heart on her shirt, sliding down a rainbow that is still wet.</p>
-        <p>She does not appear to be in a hurry. She never has been. The slide bends and curls, spills drops the size of lakes, and she follows its path with her knees tucked and her eyes wide open, as if the whole descent were a sentence she had been meaning to finish for years.</p>
-        <p>On the other side of the room, an earth faucet turns on by itself. It is a strange fixture: half planet, half plumbing, its surface patched with green continents and violet rivers and little squares of moon-colored light. Water pours out of it in bright ribbons, and where the water lands, things begin to remember their names.</p>
-        <p>This is how the room fills. Not all at once. It fills the way a long story fills a page, one paragraph at a time, each one waiting politely for the eye to arrive before it dares to speak. Nothing here is in a rush, except the scroll, and even the scroll can be slowed by a patient hand.</p>
-      </div>
-
-      <div class="story-section">
-        <p>I used to think hope was a destination. You walked toward it, you kept your shoes on, you arrived. But the farther I go, the more it feels like a horizon that moves with me, always one polite step ahead. The ceiling follows. The floor follows. And the creatures on either side drift at their own speeds, like kites tied to a wrist that belongs to somebody else.</p>
-        <p>The girl on the slide passes me first. She is always ahead, always leaving a little color behind her, a smudge of pink on the edge of sight. I do not mind. There is something comforting about being outpaced by joy. It means joy has somewhere to be.</p>
-        <p>The faucet is slower. It turns like a globe that has forgotten which way is north, and it pours regardless. Some of what it pours is memory. Some of it is just water. I am no longer sure those are different things, not down here, not with the floor opening its dark eye beneath me.</p>
-        <p>There is a kind of arithmetic to all this. You start with a page. You subtract the frame, the floor, the ceiling, the things that hold you in. What is left is the text, and the text goes on longer than you expected. That is the joke of it. Nobody warns you that the middle is the longest part.</p>
-      </div>
-
-      <div class="story-section">
-        <p>The dreams, as it turns out, are lighter than the hopes. They lift off the ground in small weather systems, spinning above the checkered funnel, dropping little blue raindrops that evaporate before they land. I tried to catch one once. It tasted like a bright morning I could not place.</p>
-        <p>What stays behind is subtler. A yellow spiral on the ceiling, humming its low hum. A pattern of squares below, turning slowly like a well-kept secret. They do not need to travel. They are the room itself, the before and the after, and as the long text scrolls past, they stay put and let the paragraphs walk over them like travelers crossing a bridge.</p>
-        <p>I have stopped trying to reach the end quickly. There is no prize for the bottom except the bottom, and the bottom is simply where the floor has been waiting all along. It is not unkind. It is just old. It has watched a great many people scroll through a great many rooms, and it has learned to be patient with all of them.</p>
-        <p>So I stay a while longer. The pink girl is far ahead now, a bright dot near the edge of things. The faucet has wandered off behind me, still spilling its ribbons. Between us, the words keep coming, line after line, soft and unhurried, asking only to be read.</p>
-      </div>
-
-      <div class="story-section">
-        <p>Here is what I have learned: the frame is not a cage. The ceiling and the floor are not there to keep you in but to give the eye a place to rest. Without them, the scrolling would be too much — an endless fall through text with no up and no down. With them, every paragraph has a top to look toward and a bottom to appreciate.</p>
-        <p>And the creatures? They are not meant to arrive with you. They are the passing weather of the journey, loud and bright and gone before you notice. You will miss them when they are gone, and that missing is part of the reading. It is the room's way of saying that some things are given, not kept.</p>
-        <p>By the time you reach the last line, the girl is a rumor. The faucet is a story someone told you once about the sea. The ceiling still hums. The floor still turns. You are standing in the quiet middle of things, and the long text has done its work: it has carried you here without asking anything in return.</p>
-        <p>Here, then, lie the hopes and the dreams. Not lost. Only laid down gently, on the far side of the final paragraph, where the room keeps them for whoever comes next.</p>
-      </div>
-    </section>
+    <article>
+      <p>The room begins nowhere in particular. There is a ceiling that swirls in yellow and black, like a vinyl record left too long in the sun, and a floor that opens into a checkered throat, patient and soft as a waiting mouth. Between them, for a while, there is room enough for a girl with pink hair and a small red heart on her shirt, sliding down a rainbow that is still wet.</p>
+      <p>She does not appear to be in a hurry. She never has been. The slide bends and curls, spills drops the size of lakes, and she follows its path with her knees tucked and her eyes wide open, as if the whole descent were a sentence she had been meaning to finish for years.</p>
+      <p>On the other side of the room, an earth faucet turns on by itself. It is a strange fixture: half planet, half plumbing, its surface patched with green continents and violet rivers and little squares of moon-colored light. Water pours out of it in bright ribbons, and where the water lands, things begin to remember their names.</p>
+      <p>This is how the room fills. Not all at once. It fills the way a long story fills a page, one paragraph at a time, each one waiting politely for the eye to arrive before it dares to speak. Nothing here is in a rush, except the scroll, and even the scroll can be slowed by a patient hand.</p>
+      <p>I used to think hope was a destination. You walked toward it, you kept your shoes on, you arrived. But the farther I go, the more it feels like a horizon that moves with me, always one polite step ahead. The ceiling follows. The floor follows. And the creatures on either side drift at their own speeds, like kites tied to a wrist that belongs to somebody else.</p>
+      <p>The girl on the slide passes me first. She is always ahead, always leaving a little color behind her, a smudge of pink on the edge of sight. I do not mind. There is something comforting about being outpaced by joy. It means joy has somewhere to be.</p>
+      <p>The faucet is slower. It turns like a globe that has forgotten which way is north, and it pours regardless. Some of what it pours is memory. Some of it is just water. I am no longer sure those are different things, not down here, not with the floor opening its dark eye beneath me.</p>
+      <p>There is a kind of arithmetic to all this. You start with a page. You subtract the frame, the floor, the ceiling, the things that hold you in. What is left is the text, and the text goes on longer than you expected. That is the joke of it. Nobody warns you that the middle is the longest part.</p>
+      <p>The dreams, as it turns out, are lighter than the hopes. They lift off the ground in small weather systems, spinning above the checkered funnel, dropping little blue raindrops that evaporate before they land. I tried to catch one once. It tasted like a bright morning I could not place.</p>
+      <p>What stays behind is subtler. A yellow spiral on the ceiling, humming its low hum. A pattern of squares below, turning slowly like a well-kept secret. They do not need to travel. They are the room itself, the before and the after, and as the long text scrolls past, they stay put and let the paragraphs walk over them like travelers crossing a bridge.</p>
+      <p>I have stopped trying to reach the end quickly. There is no prize for the bottom except the bottom, and the bottom is simply where the floor has been waiting all along. It is not unkind. It is just old. It has watched a great many people scroll through a great many rooms, and it has learned to be patient with all of them.</p>
+      <p>So I stay a while longer. The pink girl is far ahead now, a bright dot near the edge of things. The faucet has wandered off behind me, still spilling its ribbons. Between us, the words keep coming, line after line, soft and unhurried, asking only to be read.</p>
+      <p>Here is what I have learned: the frame is not a cage. The ceiling and the floor are not there to keep you in but to give the eye a place to rest. Without them, the scrolling would be too much — an endless fall through text with no up and no down. With them, every paragraph has a top to look toward and a bottom to appreciate.</p>
+      <p>And the creatures? They are not meant to arrive with you. They are the passing weather of the journey, loud and bright and gone before you notice. You will miss them when they are gone, and that missing is part of the reading. It is the room's way of saying that some things are given, not kept.</p>
+      <p>By the time you reach the last line, the girl is a rumor. The faucet is a story someone told you once about the sea. The ceiling still hums. The floor still turns. You are standing in the quiet middle of things, and the long text has done its work: it has carried you here without asking anything in return.</p>
+      <p>Here, then, lie the hopes and the dreams. Not lost. Only laid down gently, on the far side of the final paragraph, where the room keeps them for whoever comes next.</p>
+    </article>
   </main>
 
   <script>
     (function () {
       var ceil = document.querySelector('.ceil');
       var floor = document.querySelector('.floor');
-      var girl = document.querySelector('.evil-girl');
+      var stage = document.querySelector('.scenery .stage');
       var faucet = document.querySelector('.earth-faucet');
-      var heroTitle = document.querySelector('.hero h1');
-      var paragraphs = Array.prototype.slice.call(document.querySelectorAll('.story-section p'));
+      var girl = document.querySelector('.evil-girl');
+      var paragraphs = Array.prototype.slice.call(document.querySelectorAll('article p'));
 
+      // How much of each band stays on screen once the room has opened up.
+      var CEIL_KEEP = 0.17;
+      var FLOOR_KEEP = 0.19;
+
+      var vh = 0;
+      var stageTop = 0;
+      var stageBottom = 0;
+      var ceilH = 0;
+      var floorH = 0;
       var ticking = false;
+
+      function clamp01(x) {
+        return Math.min(1, Math.max(0, x));
+      }
+
+      function ease(x) {
+        return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+      }
+
+      function measure() {
+        vh = window.innerHeight;
+        var rect = stage.getBoundingClientRect();
+        stageTop = rect.top;
+        stageBottom = rect.bottom;
+        ceilH = ceil.offsetHeight;
+        floorH = floor.offsetHeight;
+      }
 
       function update() {
         ticking = false;
 
         var scrollY = window.scrollY || window.pageYOffset;
-        var maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-        var progress = Math.min(1, Math.max(0, scrollY / maxScroll));
-        var vh = window.innerHeight;
+        var maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
 
-        // Ceiling and floor: drift a little, never leave the screen.
-        var ceilShift = progress * vh * 0.07;
-        ceil.style.transform = 'translateX(-50%) translateY(' + ceilShift.toFixed(1) + 'px)';
-        floor.style.transform = 'translateX(-50%) translateY(' + (-ceilShift).toFixed(1) + 'px)';
+        // Ceiling and floor open at different speeds, then drift apart
+        // slowly for the rest of the page. Neither ever leaves the screen.
+        var ceilOpen = ease(clamp01(scrollY / (vh * 0.85)));
+        var floorOpen = ease(clamp01(scrollY / (vh * 1.25)));
+        var rest = clamp01((scrollY - vh * 1.25) / Math.max(1, maxScroll - vh * 1.25));
 
-        // Evil girl: fastest, exits through the top.
-        var girlY = -progress * (vh + 500);
-        var girlX = Math.sin(progress * Math.PI) * -34;
-        var girlRot = Math.sin(progress * Math.PI * 2) * 4;
-        var fade = 1 - Math.pow(Math.max(0, (progress - 0.55) / 0.45), 2);
-        girl.style.transform = 'translate3d(' + girlX.toFixed(1) + 'px, ' + girlY.toFixed(1) + 'px, 0) rotate(' + girlRot.toFixed(2) + 'deg)';
-        girl.style.opacity = Math.max(0, fade).toFixed(3);
+        var ceilTravel = stageTop + ceilH - vh * CEIL_KEEP;
+        var floorTravel = vh * (1 - FLOOR_KEEP) - (stageBottom - floorH);
+        var ceilShift = -ceilTravel * ceilOpen - vh * 0.04 * rest;
+        var floorShift = floorTravel * floorOpen + vh * 0.03 * rest;
 
-        // Earth faucet: medium pace, exits through the bottom.
-        var faucetY = progress * (vh + 500);
-        var faucetX = Math.sin(progress * Math.PI) * 34;
-        var faucetRot = Math.sin(progress * Math.PI * 2) * -3;
-        faucet.style.transform = 'translate3d(' + faucetX.toFixed(1) + 'px, ' + faucetY.toFixed(1) + 'px, 0) rotate(' + faucetRot.toFixed(2) + 'deg)';
-        faucet.style.opacity = Math.max(0, fade).toFixed(3);
+        ceil.style.transform = 'translate3d(0, ' + ceilShift.toFixed(1) + 'px, 0)';
+        floor.style.transform = 'translate3d(0, ' + floorShift.toFixed(1) + 'px, 0)';
 
-        // Hero title fades as the journey begins.
-        if (heroTitle) {
-          heroTitle.style.opacity = Math.max(0, 1 - progress * 4).toFixed(3);
-        }
+        // The cast rises off the top at their own speeds; they keep bobbing.
+        faucet.style.transform = 'translate3d(0, ' + (-scrollY * 1.35).toFixed(1) + 'px, 0)';
+        girl.style.transform = 'translate3d(0, ' + (-scrollY * 1.1).toFixed(1) + 'px, 0)';
 
-        // Paragraphs reveal gradually as they enter the viewport.
-        var revealLine = vh * 0.86;
+        // Paragraphs pop up only inside the clear window between the bands.
+        var windowTop = stageTop + ceilH + ceilShift;
+        var windowBottom = stageBottom - floorH + floorShift;
         for (var i = 0; i < paragraphs.length; i++) {
-          var rect = paragraphs[i].getBoundingClientRect();
-          paragraphs[i].classList.toggle('visible', rect.top < revealLine && rect.bottom > 0);
+          var r = paragraphs[i].getBoundingClientRect();
+          var inside = Math.min(r.bottom, windowBottom) - Math.max(r.top, windowTop);
+          var room = Math.min(r.height, windowBottom - windowTop);
+          paragraphs[i].classList.toggle('visible', room > 0 && inside / room > 0.9);
         }
       }
 
-      function onScroll() {
+      function requestUpdate() {
         if (!ticking) {
           ticking = true;
           window.requestAnimationFrame(update);
         }
       }
 
+      function onResize() {
+        measure();
+        requestUpdate();
+      }
+
+      measure();
       update();
 
-      window.addEventListener('scroll', onScroll, { passive: true });
-      window.addEventListener('resize', update);
+      window.addEventListener('scroll', requestUpdate, { passive: true });
+      window.addEventListener('resize', onResize);
+      window.addEventListener('load', onResize);
     })();
   </script>
 </body>
