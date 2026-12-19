@@ -66,8 +66,9 @@
       color: var(--ink);
       font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Times New Roman", serif;
       overflow-x: hidden;
-      -webkit-font-smoothing: antialiased;
-      text-rendering: optimizeLegibility;
+      /* Keep the bitmap font edges hard; AA would blur the pixel grid. */
+      -webkit-font-smoothing: none;
+      text-rendering: optimizeSpeed;
     }
 
     ::selection {
