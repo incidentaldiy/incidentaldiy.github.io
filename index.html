@@ -8,12 +8,32 @@
   <meta name="author" content="Here lies ya hopes n dreams">
   <meta name="robots" content="index, follow">
   <title>Here lies ya hopes n dreams</title>
+  <link rel="preload" href="public/chillbitmap-7px.ttf" as="font" type="font/ttf" crossorigin>
   <style>
     /*
      * The page is one painting on white paper: a ceiling on top, a floor at
      * the bottom, and two creatures in between. Everything is laid out on a
      * shared "stage" so the composition keeps its proportions on any screen.
      */
+
+    /* Chill Bitmap (寒蝉点阵体) by warren2060, bundled with its license. */
+
+    @font-face {
+      font-family: "Chill Bitmap 7px";
+      src: url("public/chillbitmap-7px.ttf") format("truetype");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: "Chill Bitmap 16px";
+      src: url("public/chillbitmap-16px.ttf") format("truetype");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+
     :root {
       --stage-h: 94vh;
       --stage-w: min(92vw, calc(var(--stage-h) * 1.05));
@@ -166,9 +186,18 @@
       padding: 30vh 0 34vh;
     }
 
+    article h1 {
+      margin: 0 0 1.6em;
+      font-family: "Chill Bitmap 7px", monospace;
+      font-size: 28px;
+      font-weight: 400;
+      line-height: 1.35;
+    }
+
     article p {
       margin: 0 0 1.6em;
-      font-size: clamp(1.05rem, 0.92rem + 0.32vw, 1.24rem);
+      font-family: "Chill Bitmap 16px", monospace;
+      font-size: 16px;
       line-height: 1.85;
       text-wrap: pretty;
       hyphens: auto;
@@ -278,8 +307,9 @@
 
     .player-title {
       margin: 0 0 1.25rem;
-      font-size: 0.8rem;
-      font-weight: 600;
+      font-family: "Chill Bitmap 7px", monospace;
+      font-size: 14px;
+      font-weight: 400;
       letter-spacing: 0.18em;
       text-transform: uppercase;
       color: rgba(34, 33, 29, 0.55);
@@ -456,6 +486,7 @@
 
   <main>
     <article>
+      <h1>Here lies ya hopes n dreams</h1>
       <p>The room begins nowhere in particular. There is a ceiling that swirls in yellow and black, like a vinyl record left too long in the sun, and a floor that opens into a checkered throat, patient and soft as a waiting mouth. Between them, for a while, there is room enough for a girl with pink hair and a small red heart on her shirt, sliding down a rainbow that is still wet.</p>
       <p>She does not appear to be in a hurry. She never has been. The slide bends and curls, spills drops the size of lakes, and she follows its path with her knees tucked and her eyes wide open, as if the whole descent were a sentence she had been meaning to finish for years.</p>
       <p>On the other side of the room, an earth faucet turns on by itself. It is a strange fixture: half planet, half plumbing, its surface patched with green continents and violet rivers and little squares of moon-colored light. Water pours out of it in bright ribbons, and where the water lands, things begin to remember their names.</p>
@@ -517,7 +548,7 @@
       const stage = document.querySelector('.scenery .stage');
       const faucet = document.querySelector('.earth-faucet');
       const girl = document.querySelector('.evil-girl');
-      const paragraphs = Array.prototype.slice.call(document.querySelectorAll('article p'));
+      const paragraphs = Array.prototype.slice.call(document.querySelectorAll('article h1, article p'));
 
       // How much of each band stays on screen once the room has opened up.
       const CEIL_KEEP = 0.17;
