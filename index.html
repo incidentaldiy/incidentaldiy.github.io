@@ -258,6 +258,12 @@
       to   { transform: rotateY(360deg); }
     }
 
+    /* The sponge never spins: by the time it appears, the visitor has
+       already learned what a fab does from the disc. */
+    .fab-sponge .fab-glyph {
+      animation: none;
+    }
+
     .fab:hover {
       transform: translateY(-2px) scale(1.06);
     }
@@ -734,12 +740,21 @@
       const fab = document.querySelector('.fab');
       const player = document.getElementById('player');
       const LEARNED_KEY = 'incidental-diy:fab-learned';
+      const PLAYED_KEY = 'incidental-diy:music-played';
       let open = false;
 
       // The disc keeps spinning until the first click has taught the user
       // what it is; the learned state lasts for the tab session.
       try {
         if (window.sessionStorage.getItem(LEARNED_KEY)) fab.classList.add('learned');
+      } catch (e) {}
+
+      // Once a song has played, the sponge (and its secrets) stays
+      // revealed across visits, not just for the tab session.
+      try {
+        if (window.localStorage.getItem(PLAYED_KEY)) {
+          document.documentElement.classList.add('music-played');
+        }
       } catch (e) {}
 
       const tracksList = player.querySelector('.tracks');
@@ -754,8 +769,10 @@
         audio.preload = 'none';
         audio.addEventListener('play', function () {
           currentBtn.setAttribute('aria-pressed', 'true');
-          // First actual playback reveals the sponge and its secrets.
+          // First actual playback reveals the sponge and its secrets,
+          // and that reveal sticks for future visits.
           document.documentElement.classList.add('music-played');
+          try { window.localStorage.setItem(PLAYED_KEY, '1'); } catch (e) {}
           if (window.gtag) {
             gtag('event', 'play_track', { track: currentBtn.getAttribute('data-src') });
           }
@@ -844,6 +861,40 @@
         // 'example-code': 'The example secret',
       };
 
+      const SECRETS_KEY = 'incidental-diy:secrets';
+      const found = [];
+
+      function loadFound() {
+        try {
+          const raw = window.localStorage.getItem(SECRETS_KEY);
+          const codes = raw ? JSON.parse(raw) : [];
+          return Array.isArray(codes) ? codes : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveFound() {
+        try {
+          window.localStorage.setItem(SECRETS_KEY, JSON.stringify(found));
+        } catch (e) {}
+      }
+
+      function revealSecret(code) {
+        found.push(code);
+        const li = document.createElement('li');
+        li.textContent = SECRET_CODES[code];
+        list.appendChild(li);
+        saveFound();
+      }
+
+      // Restore secrets from previous visits (the first entry is already
+      // in the markup; everything else was earned through codes).
+      const saved = loadFound();
+      for (let i = 0; i < saved.length; i++) {
+        if (SECRET_CODES[saved[i]]) revealSecret(saved[i]);
+      }
+
       function placeCircle() {
         const r = fab.getBoundingClientRect();
         const cx = r.left + r.width / 2;
@@ -871,11 +922,9 @@
 
       form.addEventListener('submit', function (e) {
         e.preventDefault();
-        const secret = SECRET_CODES[input.value.trim().toLowerCase()];
-        if (secret) {
-          const li = document.createElement('li');
-          li.textContent = secret;
-          list.appendChild(li);
+        const code = input.value.trim().toLowerCase();
+        if (SECRET_CODES[code] && found.indexOf(code) === -1) {
+          revealSecret(code);
           input.value = '';
         } else {
           // Unknown (or already used) code: just shake it off.
