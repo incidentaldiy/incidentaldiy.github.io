@@ -386,18 +386,27 @@
 
   <section class="player" id="player" role="dialog" aria-modal="true" aria-label="Tracklist" aria-hidden="true">
     <div class="player-inner">
-      <h2 class="player-title">Tracks</h2>
+      <h2 class="player-title">Incidental</h2>
       <ul class="tracks">
-        <li>Velvet Orbit</li>
-        <li>Glass Carousel</li>
-        <li>Paper Moon Parade</li>
-        <li>Static Garden</li>
-        <li>Midnight Laundromat</li>
-        <li>Neon Lemonade</li>
-        <li>Soft Static</li>
-        <li>Tin Roof Lullaby</li>
-        <li>Electric Marigold</li>
-        <li>Last Light on the Pier</li>
+        <li>Carnival's in town</li>
+        <li>Wall built between us</li>
+        <li>Rehasher</li>
+        <li>秘鲁人的鞋</li>
+        <li>Gravity fields forever</li>
+        <li>Unreleased</li>
+        <li>Why ya wonna leave</li>
+        <li>Distress</li>
+        <li>礼品商店</li>
+        <li>Steve in traffic</li>
+        <li>Athlete frowner</li>
+        <li>Plzaskmeboutmyday</li>
+        <li>Future yet to come</li>
+        <li>Sandy is a boy</li>
+        <li>二二宇宙</li>
+        <li>Errands</li>
+        <li>I'm ya biggest anchovie</li>
+        <li>Tree at the seadome</li>
+        <li>前奏曲</li>
       </ul>
     </div>
   </section>
@@ -501,9 +510,9 @@
       let open = false;
 
       // The disc keeps spinning until the first click has taught the user
-      // what it is; the learned state is remembered across visits.
+      // what it is; the learned state lasts for the tab session.
       try {
-        if (window.localStorage.getItem(LEARNED_KEY)) fab.classList.add('learned');
+        if (window.sessionStorage.getItem(LEARNED_KEY)) fab.classList.add('learned');
       } catch (e) {}
 
       // Measure the FAB so the circle grows from its center to the far corner.
@@ -532,7 +541,7 @@
       fab.addEventListener('click', function () {
         if (!fab.classList.contains('learned')) {
           fab.classList.add('learned');
-          try { window.localStorage.setItem(LEARNED_KEY, '1'); } catch (e) {}
+          try { window.sessionStorage.setItem(LEARNED_KEY, '1'); } catch (e) {}
         }
         setOpen(!open);
       });
