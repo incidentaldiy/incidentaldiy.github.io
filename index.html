@@ -213,17 +213,16 @@
     .js article p {
       opacity: 0;
       transform: translateY(18px);
-      filter: blur(4px);
+      /* No filter blur here on purpose: animating blur on text layers
+         re-rasterizes them every frame and janks scrolling on iOS. */
       transition:
         opacity 0.45s ease,
-        transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1),
-        filter 0.45s ease;
+        transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
     }
 
     .js article p.visible {
       opacity: 1;
       transform: none;
-      filter: none;
     }
 
     /* ---------- Floating action button ---------- */
@@ -569,6 +568,7 @@
       let stageBottom = 0;
       let ceilH = 0;
       let floorH = 0;
+      let maxScroll = 1;
       let ticking = false;
 
       function clamp01(x) {
@@ -586,13 +586,20 @@
         stageBottom = rect.bottom;
         ceilH = ceil.offsetHeight;
         floorH = floor.offsetHeight;
+        maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
       }
 
       function update() {
         ticking = false;
 
         const scrollY = window.scrollY || window.pageYOffset;
-        const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
+
+        // Read phase: every layout-forcing read happens before the first
+        // style write, so the browser lays out at most once per frame.
+        const rects = [];
+        for (let i = 0; i < paragraphs.length; i++) {
+          rects.push(paragraphs[i].getBoundingClientRect());
+        }
 
         // Ceiling and floor open at different speeds, then drift apart
         // slowly for the rest of the page. Neither ever leaves the screen.
@@ -616,7 +623,7 @@
         const windowTop = stageTop + ceilH + ceilShift;
         const windowBottom = stageBottom - floorH + floorShift;
         for (let i = 0; i < paragraphs.length; i++) {
-          const r = paragraphs[i].getBoundingClientRect();
+          const r = rects[i];
           const inside = Math.min(r.bottom, windowBottom) - Math.max(r.top, windowTop);
           const room = Math.min(r.height, windowBottom - windowTop);
           paragraphs[i].classList.toggle('visible', room > 0 && inside / room > 0.9);
