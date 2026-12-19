@@ -258,14 +258,6 @@
       to   { transform: rotateY(360deg); }
     }
 
-    /* The sponge never spins in any situation: by the time it appears,
-       the visitor has already learned what a fab does from the disc.
-       (.fab.fab-sponge matches the spin rule's specificity, and this
-       rule comes later, so it always wins.) */
-    .fab.fab-sponge .fab-glyph {
-      animation: none;
-    }
-
     .fab:hover {
       transform: translateY(-2px) scale(1.06);
     }
@@ -855,7 +847,15 @@
       const form = modal.querySelector('.secrets-form');
       const input = modal.querySelector('.secrets-input');
       const list = modal.querySelector('.secrets-found');
+      const LEARNED_KEY = 'incidental-diy:sponge-learned';
       let open = false;
+
+      // Same learning deal as the disc: spin until first clicked, and
+      // the learned state lasts for the tab session. Independent of the
+      // disc's own flag (and of the localStorage display gate above).
+      try {
+        if (window.sessionStorage.getItem(LEARNED_KEY)) fab.classList.add('learned');
+      } catch (e) {}
 
       // Secret codes live here: code (lowercase) -> revealed text.
       // Add entries as the site grows new hiding places.
@@ -919,6 +919,10 @@
       }
 
       fab.addEventListener('click', function () {
+        if (!fab.classList.contains('learned')) {
+          fab.classList.add('learned');
+          try { window.sessionStorage.setItem(LEARNED_KEY, '1'); } catch (e) {}
+        }
         setOpen(!open);
       });
 
