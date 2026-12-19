@@ -258,9 +258,11 @@
       to   { transform: rotateY(360deg); }
     }
 
-    /* The sponge never spins: by the time it appears, the visitor has
-       already learned what a fab does from the disc. */
-    .fab-sponge .fab-glyph {
+    /* The sponge never spins in any situation: by the time it appears,
+       the visitor has already learned what a fab does from the disc.
+       (.fab.fab-sponge matches the spin rule's specificity, and this
+       rule comes later, so it always wins.) */
+    .fab.fab-sponge .fab-glyph {
       animation: none;
     }
 
