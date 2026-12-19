@@ -244,18 +244,18 @@
       cursor: pointer;
       -webkit-tap-highlight-color: transparent;
       transition: transform 0.2s ease;
-      perspective: 600px;
     }
 
-    /* Spin until the first click has "taught" the user what it is. */
+    /* Until the first click has "taught" the user what it is, the glyph
+       slowly pulses its colors into a negative and back. */
     .fab:not(.learned) .fab-glyph {
       display: inline-block;
-      animation: fab-spin 2.6s linear infinite;
+      animation: fab-invert 2.4s ease-in-out infinite;
     }
 
-    @keyframes fab-spin {
-      from { transform: rotateY(0deg); }
-      to   { transform: rotateY(360deg); }
+    @keyframes fab-invert {
+      0%, 100% { filter: invert(0); }
+      50%      { filter: invert(1); }
     }
 
     .fab:hover {
