@@ -299,6 +299,87 @@
       line-height: 1.35;
     }
 
+    /* ---------- The playable track ---------- */
+
+    .track {
+      display: block;
+      width: 100%;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      font: inherit;
+      color: inherit;
+      text-align: left;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .track:focus-visible {
+      outline: 3px solid #f5d020;
+      outline-offset: 4px;
+      border-radius: 0.35rem;
+    }
+
+    /* Small triangle: the only hint this row is alive. */
+    .track-glyph {
+      display: inline-block;
+      width: 1.3em;
+      font-size: 0.55em;
+      text-align: center;
+      vertical-align: 0.32em;
+      color: rgba(34, 33, 29, 0.5);
+      transition: color 0.2s ease;
+    }
+
+    .track-name {
+      text-decoration: underline;
+      text-decoration-color: transparent;
+      text-underline-offset: 0.22em;
+      text-decoration-thickness: 1px;
+      transition: text-decoration-color 0.2s ease;
+    }
+
+    .track:hover .track-glyph,
+    .track:focus-visible .track-glyph {
+      color: var(--ink);
+    }
+
+    .track:hover .track-name,
+    .track:focus-visible .track-name {
+      text-decoration-color: rgba(34, 33, 29, 0.45);
+    }
+
+    /* While playing, the triangle gives way to three breathing bars. */
+    .track-eq {
+      display: none;
+      align-items: flex-end;
+      gap: 0.14em;
+      width: 1.3em;
+      height: 0.75em;
+      font-size: 0.9em;
+      vertical-align: 0.06em;
+    }
+
+    .track-eq i {
+      display: block;
+      width: 0.14em;
+      height: 100%;
+      background: var(--ink);
+      transform-origin: bottom;
+      animation: track-eq 0.9s ease-in-out infinite;
+    }
+
+    .track-eq i:nth-child(2) { animation-delay: -0.3s; }
+    .track-eq i:nth-child(3) { animation-delay: -0.6s; }
+
+    .track[aria-pressed="true"] .track-glyph { display: none; }
+    .track[aria-pressed="true"] .track-eq { display: inline-flex; }
+
+    @keyframes track-eq {
+      0%, 100% { transform: scaleY(0.25); }
+      50%      { transform: scaleY(1); }
+    }
+
     /* ---------- Portrait screens: stack the cast taller ---------- */
 
     @media (max-aspect-ratio: 4/5) {
@@ -326,6 +407,11 @@
 
       .fab {
         transition-duration: 0.01s;
+      }
+
+      .track-eq i {
+        animation: none;
+        transform: scaleY(0.65);
       }
     }
   </style>
@@ -399,7 +485,13 @@
         <li>礼品商店</li>
         <li>Steve in traffic</li>
         <li>Athlete frowner</li>
-        <li>Plzaskmeboutmyday</li>
+        <li>
+          <button class="track" type="button" data-src="public/plzaskmeboutmyday.mp3" aria-pressed="false">
+            <span class="track-glyph" aria-hidden="true">&#9654;&#xFE0E;</span>
+            <span class="track-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="track-name">Plzaskmeboutmyday</span>
+          </button>
+        </li>
         <li>Future yet to come</li>
         <li>Sandy is a boy</li>
         <li>二二宇宙</li>
@@ -515,6 +607,57 @@
         if (window.sessionStorage.getItem(LEARNED_KEY)) fab.classList.add('learned');
       } catch (e) {}
 
+      const tracksList = player.querySelector('.tracks');
+      let audio = null;
+      let currentBtn = null;
+
+      // One shared element, created on the first click; its own events drive
+      // the pressed state, so quick toggles and failed loads stay honest.
+      function ensureAudio() {
+        if (audio) return audio;
+        audio = new Audio();
+        audio.preload = 'none';
+        audio.addEventListener('play', function () {
+          currentBtn.setAttribute('aria-pressed', 'true');
+          if (window.gtag) {
+            gtag('event', 'play_track', { track: currentBtn.getAttribute('data-src') });
+          }
+        });
+        audio.addEventListener('pause', function () {
+          if (currentBtn) currentBtn.setAttribute('aria-pressed', 'false');
+        });
+        audio.addEventListener('ended', function () {
+          if (currentBtn) currentBtn.setAttribute('aria-pressed', 'false');
+        });
+        audio.addEventListener('error', function () {
+          if (currentBtn) currentBtn.setAttribute('aria-pressed', 'false');
+        });
+        return audio;
+      }
+
+      function pauseAudio() {
+        if (audio && !audio.paused) audio.pause();
+      }
+
+      tracksList.addEventListener('click', function (e) {
+        const btn = e.target.closest('.track');
+        if (!btn) return;
+        const a = ensureAudio();
+        if (btn !== currentBtn) {
+          pauseAudio();
+          if (currentBtn) currentBtn.setAttribute('aria-pressed', 'false');
+          currentBtn = btn;
+          a.src = btn.getAttribute('data-src');
+        }
+        if (a.paused) {
+          a.play().catch(function () {
+            if (currentBtn) currentBtn.setAttribute('aria-pressed', 'false');
+          });
+        } else {
+          a.pause();
+        }
+      });
+
       // Measure the FAB so the circle grows from its center to the far corner.
       function placeCircle() {
         const r = fab.getBoundingClientRect();
@@ -534,6 +677,9 @@
         player.classList.toggle('is-open', open);
         player.setAttribute('aria-hidden', String(!open));
         fab.setAttribute('aria-expanded', String(open));
+        // The modal is the only control surface for the audio; closing it
+        // pauses playback but keeps the position, so it resumes on return.
+        if (!next) pauseAudio();
       }
 
       // The circular reveal stays on even with reduced motion: the circle
