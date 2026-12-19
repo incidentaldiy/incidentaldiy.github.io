@@ -320,9 +320,12 @@
       padding: 0;
       list-style: none;
       border-top: 1px solid rgba(34, 33, 29, 0.12);
+      counter-reset: track;
     }
 
     .tracks li {
+      display: flex;
+      align-items: baseline;
       padding: 0.95rem 0.25rem;
       font-family: "Chill Bitmap 16px", monospace;
       font-size: 16px;
@@ -330,6 +333,14 @@
       /* Titles still waiting for a final recording rest in gray;
          giving a row a .track button restores its ink. */
       color: rgba(34, 33, 29, 0.4);
+      counter-increment: track;
+    }
+
+    /* Numbers live entirely in CSS: no "01" text in the markup. */
+    .tracks li::before {
+      content: counter(track, decimal-leading-zero);
+      flex: none;
+      width: 2.4em;
     }
 
     .tracks li:has(> .track) {
@@ -340,7 +351,8 @@
 
     .track {
       display: block;
-      width: 100%;
+      flex: 1;
+      width: auto;
       padding: 0;
       border: 0;
       background: transparent;
