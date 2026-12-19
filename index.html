@@ -825,7 +825,15 @@
         player.classList.toggle('is-open', open);
         player.setAttribute('aria-hidden', String(!open));
         fab.setAttribute('aria-expanded', String(open));
+        if (next) {
+          document.dispatchEvent(new CustomEvent('incidental:modal-open', { detail: { id: 'player' } }));
+        }
       }
+
+      // Only one modal may be open at a time: when another opens, bow out.
+      document.addEventListener('incidental:modal-open', function (e) {
+        if (open && e.detail && e.detail.id !== 'player') setOpen(false);
+      });
 
       // The circular reveal stays on even with reduced motion: the circle
       // out of the FAB is the point of the button.
@@ -915,8 +923,16 @@
         modal.classList.toggle('is-open', open);
         modal.setAttribute('aria-hidden', String(!open));
         fab.setAttribute('aria-expanded', String(open));
-        if (next) input.focus();
+        if (next) {
+          input.focus();
+          document.dispatchEvent(new CustomEvent('incidental:modal-open', { detail: { id: 'secrets' } }));
+        }
       }
+
+      // Only one modal may be open at a time: when another opens, bow out.
+      document.addEventListener('incidental:modal-open', function (e) {
+        if (open && e.detail && e.detail.id !== 'secrets') setOpen(false);
+      });
 
       fab.addEventListener('click', function () {
         if (!fab.classList.contains('learned')) {
