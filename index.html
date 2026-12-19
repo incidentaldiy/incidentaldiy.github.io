@@ -727,9 +727,6 @@
         player.classList.toggle('is-open', open);
         player.setAttribute('aria-hidden', String(!open));
         fab.setAttribute('aria-expanded', String(open));
-        // The modal is the only control surface for the audio; closing it
-        // pauses playback but keeps the position, so it resumes on return.
-        if (!next) pauseAudio();
       }
 
       // The circular reveal stays on even with reduced motion: the circle
