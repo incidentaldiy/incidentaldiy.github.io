@@ -275,11 +275,14 @@
     /* ---------- Tracklist modal: full screen, circle out of / into the FAB ---------- */
 
     html.player-open,
-    html.player-open body {
+    html.player-open body,
+    html.secrets-open,
+    html.secrets-open body {
       overflow: hidden;
     }
 
-    .player {
+    .player,
+    .secrets {
       position: fixed;
       inset: 0;
       z-index: 90;
@@ -293,7 +296,12 @@
         visibility 0s linear 0.5s;
     }
 
-    .player.is-open {
+    .secrets {
+      z-index: 91;
+    }
+
+    .player.is-open,
+    .secrets.is-open {
       clip-path: circle(var(--fab-r, 150vmax) at var(--fab-x, calc(100vw - 3rem)) var(--fab-y, calc(100vh - 3rem)));
       visibility: visible;
       transition:
@@ -435,6 +443,62 @@
       50%      { transform: scaleY(1); }
     }
 
+    /* ---------- Secrets: the second modal, sponge FAB bottom-left ---------- */
+
+    /* Hidden until a song has actually played (html.music-played). */
+    .fab-sponge {
+      right: auto;
+      left: clamp(2rem, 4vw, 3rem);
+      display: none;
+    }
+
+    html.music-played .fab-sponge {
+      display: block;
+    }
+
+    .secrets-body {
+      border-top: 1px solid rgba(34, 33, 29, 0.12);
+    }
+
+    .secrets-input {
+      display: block;
+      width: 100%;
+      margin: 0;
+      padding: 0.95rem 0.25rem;
+      border: 0;
+      border-bottom: 1px solid rgba(34, 33, 29, 0.12);
+      background: transparent;
+      font-family: "Chill Bitmap 16px", monospace;
+      font-size: 16px;
+      line-height: 1.35;
+      color: var(--ink);
+      border-radius: 0;
+    }
+
+    .secrets-input::placeholder {
+      color: rgba(34, 33, 29, 0.4);
+    }
+
+    .secrets-input:focus-visible {
+      outline: 3px solid #f5d020;
+      outline-offset: -3px;
+    }
+
+    /* Found secrets are achievements: never gray like unreleased tracks. */
+    .secrets-found li {
+      color: var(--ink);
+    }
+
+    @keyframes secret-shake {
+      0%, 100% { transform: translateX(0); }
+      25%      { transform: translateX(-4px); }
+      75%      { transform: translateX(4px); }
+    }
+
+    .secrets-input.wrong {
+      animation: secret-shake 0.18s ease-in-out 2;
+    }
+
     /* ---------- Portrait screens: stack the cast taller ---------- */
 
     @media (max-aspect-ratio: 4/5) {
@@ -547,6 +611,22 @@
         <li>Tree at the seadome</li>
         <li>前奏曲</li>
       </ul>
+    </div>
+  </aside>
+
+  <button class="fab fab-sponge" type="button" aria-label="Secrets" title="Secrets" aria-expanded="false" aria-controls="secrets"><span class="fab-glyph">🧽</span></button>
+
+  <aside class="secrets" id="secrets" role="dialog" aria-modal="true" aria-label="Secrets" aria-hidden="true">
+    <div class="player-inner">
+      <h2 class="player-title">Secrets</h2>
+      <div class="secrets-body">
+        <form class="secrets-form">
+          <input class="secrets-input" type="text" placeholder="Enter a secret code" aria-label="Secret code" autocomplete="off" spellcheck="false">
+        </form>
+        <ol class="tracks secrets-found">
+          <li>Found the list of Secrets</li>
+        </ol>
+      </div>
     </div>
   </aside>
 
@@ -674,6 +754,8 @@
         audio.preload = 'none';
         audio.addEventListener('play', function () {
           currentBtn.setAttribute('aria-pressed', 'true');
+          // First actual playback reveals the sponge and its secrets.
+          document.documentElement.classList.add('music-played');
           if (window.gtag) {
             gtag('event', 'play_track', { track: currentBtn.getAttribute('data-src') });
           }
@@ -742,6 +824,69 @@
           try { window.sessionStorage.setItem(LEARNED_KEY, '1'); } catch (e) {}
         }
         setOpen(!open);
+      });
+
+      placeCircle();
+      window.addEventListener('resize', placeCircle);
+    })();
+
+    (function () {
+      const fab = document.querySelector('.fab-sponge');
+      const modal = document.getElementById('secrets');
+      const form = modal.querySelector('.secrets-form');
+      const input = modal.querySelector('.secrets-input');
+      const list = modal.querySelector('.secrets-found');
+      let open = false;
+
+      // Secret codes live here: code (lowercase) -> revealed text.
+      // Add entries as the site grows new hiding places.
+      const SECRET_CODES = {
+        // 'example-code': 'The example secret',
+      };
+
+      function placeCircle() {
+        const r = fab.getBoundingClientRect();
+        const cx = r.left + r.width / 2;
+        const cy = r.top + r.height / 2;
+        const dx = Math.max(cx, window.innerWidth - cx);
+        const dy = Math.max(cy, window.innerHeight - cy);
+        modal.style.setProperty('--fab-x', cx.toFixed(1) + 'px');
+        modal.style.setProperty('--fab-y', cy.toFixed(1) + 'px');
+        modal.style.setProperty('--fab-r', Math.ceil(Math.hypot(dx, dy)) + 'px');
+      }
+
+      function setOpen(next) {
+        open = next;
+        placeCircle();
+        document.documentElement.classList.toggle('secrets-open', open);
+        modal.classList.toggle('is-open', open);
+        modal.setAttribute('aria-hidden', String(!open));
+        fab.setAttribute('aria-expanded', String(open));
+        if (next) input.focus();
+      }
+
+      fab.addEventListener('click', function () {
+        setOpen(!open);
+      });
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const secret = SECRET_CODES[input.value.trim().toLowerCase()];
+        if (secret) {
+          const li = document.createElement('li');
+          li.textContent = secret;
+          list.appendChild(li);
+          input.value = '';
+        } else {
+          // Unknown (or already used) code: just shake it off.
+          input.classList.remove('wrong');
+          void input.offsetWidth;
+          input.classList.add('wrong');
+        }
+      });
+
+      input.addEventListener('animationend', function () {
+        input.classList.remove('wrong');
       });
 
       placeCircle();
