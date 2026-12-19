@@ -210,7 +210,7 @@
       hyphens: auto;
     }
 
-    .js article p {
+    .js article :is(h1, h2, h3, h4, h5, h6, p) {
       opacity: 0;
       transform: translateY(18px);
       /* No filter blur here on purpose: animating blur on text layers
@@ -220,7 +220,7 @@
         transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
     }
 
-    .js article p.visible {
+    .js article :is(h1, h2, h3, h4, h5, h6, p).visible {
       opacity: 1;
       transform: none;
     }
@@ -456,7 +456,7 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .js article p {
+      .js article :is(h1, h2, h3, h4, h5, h6, p) {
         transition-duration: 0.01s;
       }
 
@@ -557,7 +557,7 @@
       const stage = document.querySelector('.scenery .stage');
       const faucet = document.querySelector('.earth-faucet');
       const girl = document.querySelector('.evil-girl');
-      const paragraphs = Array.prototype.slice.call(document.querySelectorAll('article h1, article p'));
+      const paragraphs = Array.prototype.slice.call(document.querySelectorAll('article h1, article h2, article h3, article h4, article h5, article h6, article p'));
 
       // How much of each band stays on screen once the room has opened up.
       const CEIL_KEEP = 0.17;
