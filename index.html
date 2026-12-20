@@ -550,22 +550,20 @@
       color: rgba(34, 33, 29, 0.55);
     }
 
-    /* Fresh finds wear a NEW badge above the summary row, pulsing its
+    /* Fresh finds wear a NEW badge leading the summary row, pulsing its
        colors into a negative like the unlearned fabs; opening the
-       details retires it for good. */
+       details retires it for good. (It must live inside the summary:
+       closed details hide everything else.) */
     .secret-new {
       display: inline-block;
-      padding: 0.95rem 0.25rem 0;
+      margin-right: 0.6em;
       font-family: "Chill Bitmap 7px", monospace;
       font-size: 7px;
       line-height: 1;
       letter-spacing: 0.08em;
+      vertical-align: 0.35em;
       color: var(--ink);
       animation: fab-invert 2.4s ease-in-out infinite;
-    }
-
-    details:has(> .secret-new) summary {
-      padding-top: 0.4rem;
     }
 
     /* Secrets number themselves (s01, s02, ...) by fixed identity, not by
@@ -1059,13 +1057,13 @@
           const li = document.createElement('li');
           const details = document.createElement('details');
           details.setAttribute('data-no', String(entry.no));
+          const summary = document.createElement('summary');
           if (seen.indexOf(entry.no) === -1) {
             const badge = document.createElement('span');
             badge.className = 'secret-new';
             badge.textContent = 'NEW';
-            details.appendChild(badge);
+            summary.appendChild(badge);
           }
-          const summary = document.createElement('summary');
           const no = document.createElement('span');
           no.className = 'secret-no';
           no.textContent = 's' + (entry.no < 10 ? '0' : '') + entry.no;
