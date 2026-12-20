@@ -587,7 +587,7 @@
       <h2>About Us</h2>
       <p><span class="hopes-dreams">Here lies ya hopes n dreams</span> 是来自深圳的三人慢核乐队，沉溺于 Karate 式清音与合唱的吉他音色，叠加 Duster 式平淡无奇的琶音片段，最终在 Dry Cleaning 式死盘人声中排列整齐。</p>
       <p>贝斯/主唱：Anqur<br/>吉他：Levi<br/>鼓：智智
-      <p>Here lies ya hopes n dreams is a Shenzhen-based 3-piece slowcore band, desperately immersed in Karate-sque clean and chorus-textured guitar, layered with Duster-like minimal arpeggios, then eventually wired to the Dry Cleaning-style deadpan vocals.</p>
+      <p><span class="hopes-dreams">Here lies ya hopes n dreams</span> is a Shenzhen-based 3-piece slowcore band, desperately immersed in Karate-sque clean and chorus-textured guitar, layered with Duster-like minimal arpeggios, then eventually wired to the Dry Cleaning-style deadpan vocals.</p>
       <p>Bass/vocal: Anqur<br/>Guitar: Levi<br/>Drums: Zhizhi
       </p>
       </p>
@@ -760,20 +760,23 @@
       // Once any song has played, the band's epitaph in the bio quietly
       // becomes a link; clicking that link unlocks the sponge (handled
       // in the secrets script below).
-      const EPITAPH_HREF = 'https://spongebob.fandom.com/wiki/One_Krabs_Trash#:~:text=stone%20markings%20read%3A-,Here%20lies%20Squidward%27s%20hopes%20and%20dreams,-R.I.P';
-      const epitaph = document.querySelector('.hopes-dreams');
+      const EPITAPH_HREF = 'https://spongebob.fandom.com/wiki/One_Krabs_Trash?file=GPE40DVWEAAK_j0.jpg';
+      const epitaphs = document.querySelectorAll('.hopes-dreams');
       let epitaphArmed = false;
 
       function armEpitaph() {
-        if (epitaphArmed || !epitaph) return;
+        if (epitaphArmed || epitaphs.length === 0) return;
         epitaphArmed = true;
-        const link = document.createElement('a');
-        link.className = 'hopes-dreams';
-        link.href = EPITAPH_HREF;
-        link.target = '_blank';
-        link.rel = 'noopener';
-        link.textContent = epitaph.textContent;
-        epitaph.parentNode.replaceChild(link, epitaph);
+        for (let i = 0; i < epitaphs.length; i++) {
+          const span = epitaphs[i];
+          const link = document.createElement('a');
+          link.className = 'hopes-dreams';
+          link.href = EPITAPH_HREF;
+          link.target = '_blank';
+          link.rel = 'noopener';
+          link.textContent = span.textContent;
+          span.parentNode.replaceChild(link, span);
+        }
       }
 
       const tracksList = player.querySelector('.tracks');
