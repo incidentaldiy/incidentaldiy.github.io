@@ -603,6 +603,16 @@
       animation: secret-shake 0.18s ease-in-out 2;
     }
 
+    .secrets-feedback {
+      margin: 0;
+      padding: 0.5rem 0.25rem 0;
+      min-height: 1.35em;
+      font-family: "Chill Bitmap 16px", monospace;
+      font-size: 16px;
+      line-height: 1.35;
+      color: rgba(34, 33, 29, 0.55);
+    }
+
     .secrets-count {
       margin: 0;
       padding: 0.6rem 0.25rem;
@@ -735,8 +745,9 @@
       <h2 class="player-title">秘密</h2>
       <div class="secrets-body">
         <form class="secrets-form">
-          <input class="secrets-input" type="text" name="secret-code" placeholder="输入神秘文本解锁新的“秘密”" aria-label="Secret code" autocomplete="on" spellcheck="true">
+          <input class="secrets-input" type="text" name="secret-code" placeholder="输入神秘文本解锁新的“秘密”，按“回车/换行”确认" aria-label="Secret code" autocomplete="on" spellcheck="true">
         </form>
+        <p class="secrets-feedback" role="status"></p>
         <p class="secrets-count" aria-live="polite"></p>
         <ul class="tracks secrets-found"></ul>
       </div>
@@ -984,6 +995,7 @@
       const modal = document.getElementById('secrets');
       const form = modal.querySelector('.secrets-form');
       const input = modal.querySelector('.secrets-input');
+      const feedback = modal.querySelector('.secrets-feedback');
       const count = modal.querySelector('.secrets-count');
       const list = modal.querySelector('.secrets-found');
       const LEARNED_KEY = 'incidental-diy:sponge-learned';
@@ -1193,13 +1205,21 @@
         const entry = SECRET_CODES[code];
         if (entry && revealSecret(entry.no)) {
           input.value = '';
+          feedback.textContent = 'found!';
+        } else if (entry) {
+          feedback.textContent = 'already exists';
+          shakeInput();
         } else {
-          // Unknown (or already used) code: just shake it off.
-          input.classList.remove('wrong');
-          void input.offsetWidth;
-          input.classList.add('wrong');
+          feedback.textContent = 'wrong';
+          shakeInput();
         }
       });
+
+      function shakeInput() {
+        input.classList.remove('wrong');
+        void input.offsetWidth;
+        input.classList.add('wrong');
+      }
 
       input.addEventListener('animationend', function () {
         input.classList.remove('wrong');
