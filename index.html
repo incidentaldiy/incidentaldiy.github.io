@@ -1254,12 +1254,12 @@
         const entry = SECRET_CODES[code];
         if (entry && revealSecret(entry.no)) {
           input.value = '';
-          showFeedback('found!');
+          showFeedback('太好了，新的“秘密”！:-O');
         } else if (entry) {
-          showFeedback('already exists');
+          showFeedback('已经找过了这个“秘密” ;D');
           shakeInput();
         } else {
-          showFeedback('wrong');
+          showFeedback(`输入了错误的文本 :'(`);
           shakeInput();
         }
       });
