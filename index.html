@@ -186,13 +186,13 @@
       padding: 30vh 0 34vh;
     }
 
-    main footer {
-      width: min(100% - 3rem, calc(var(--stage-w) - 4rem), 62ch);
-      margin: 0 auto;
-      padding: 0 0 6vh;
+    article footer {
+      margin: 0 0 1.6em;
       font-family: "Chill Bitmap 16px", monospace;
       font-size: 16px;
-      line-height: 1.35;
+      line-height: 1.85;
+      text-wrap: pretty;
+      hyphens: auto;
       color: rgba(34, 33, 29, 0.55);
     }
 
@@ -234,7 +234,7 @@
       hyphens: auto;
     }
 
-    .js article :is(h1, h2, h3, h4, h5, h6, p) {
+    .js article :is(h1, h2, h3, h4, h5, h6, p, footer) {
       opacity: 0;
       transform: translateY(18px);
       /* No filter blur here on purpose: animating blur on text layers
@@ -244,7 +244,7 @@
         transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
     }
 
-    .js article :is(h1, h2, h3, h4, h5, h6, p).visible {
+    .js article :is(h1, h2, h3, h4, h5, h6, p, footer).visible {
       opacity: 1;
       transform: none;
     }
@@ -630,7 +630,7 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .js article :is(h1, h2, h3, h4, h5, h6, p) {
+      .js article :is(h1, h2, h3, h4, h5, h6, p, footer) {
         transition-duration: 0.01s;
       }
 
@@ -686,8 +686,8 @@
       <p>Bass/vocal: Anqur<br/>Guitar: Levi<br/>Drums: Zhizhi
       </p>
       </p>
+      <footer>&copy; 2026 Here lies ya hopes n dreams</footer>
     </article>
-    <footer>&copy; 2026 Here lies ya hopes n dreams</footer>
   </main>
 
   <button class="fab" type="button" aria-label="DVD" title="DVD" aria-expanded="false" aria-controls="player"><span class="fab-glyph">📀</span></button>
@@ -747,7 +747,7 @@
       const stage = document.querySelector('.scenery .stage');
       const faucet = document.querySelector('.earth-faucet');
       const girl = document.querySelector('.evil-girl');
-      const paragraphs = Array.prototype.slice.call(document.querySelectorAll('article h1, article h2, article h3, article h4, article h5, article h6, article p'));
+      const paragraphs = Array.prototype.slice.call(document.querySelectorAll('article h1, article h2, article h3, article h4, article h5, article h6, article p, article footer'));
 
       // How much of each band stays on screen once the room has opened up.
       const CEIL_KEEP = 0.17;
