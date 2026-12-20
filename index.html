@@ -550,6 +550,20 @@
       color: rgba(34, 33, 29, 0.55);
     }
 
+    /* Fresh finds wear a NEW badge, pulsing its colors into a negative
+       like the unlearned fabs; opening the details retires it for good. */
+    .secret-new {
+      display: inline-block;
+      margin-left: 0.6em;
+      font-family: "Chill Bitmap 7px", monospace;
+      font-size: 7px;
+      line-height: 1;
+      letter-spacing: 0.08em;
+      vertical-align: 0.35em;
+      color: var(--ink);
+      animation: fab-invert 2.4s ease-in-out infinite;
+    }
+
     /* Secrets number themselves (s01, s02, ...) by fixed identity, not by
        list position, so the positional tracklist counter stays off. */
     .secrets-found li::before {
@@ -984,7 +998,26 @@
       const FIRST_SECRET = { no: 1, text: '找到这个“秘密”列表', detail: '我们的网站包含了许多“秘密”，或讲述了专辑和歌曲的动机与故事，或是一些有趣的彩蛋。而你发现的第一个“秘密”，就是这个记录了所有已被你发现的“秘密”列表。:)' };
 
       const SECRETS_KEY = 'incidental-diy:secrets';
+      const SEEN_KEY = 'incidental-diy:secrets-seen';
       const found = [FIRST_SECRET.no];
+      const seen = [];
+
+      function loadSeen() {
+        try {
+          const raw = window.localStorage.getItem(SEEN_KEY);
+          const nos = raw ? JSON.parse(raw) : [];
+          if (!Array.isArray(nos)) return [];
+          return nos.filter(function (n) { return typeof n === 'number'; });
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveSeen() {
+        try {
+          window.localStorage.setItem(SEEN_KEY, JSON.stringify(seen));
+        } catch (e) {}
+      }
 
       function loadFound() {
         try {
@@ -1021,12 +1054,19 @@
           if (!entry) continue;
           const li = document.createElement('li');
           const details = document.createElement('details');
+          details.setAttribute('data-no', String(entry.no));
           const summary = document.createElement('summary');
           const no = document.createElement('span');
           no.className = 'secret-no';
           no.textContent = 's' + (entry.no < 10 ? '0' : '') + entry.no;
           summary.appendChild(no);
           summary.appendChild(document.createTextNode(entry.text));
+          if (seen.indexOf(entry.no) === -1) {
+            const badge = document.createElement('span');
+            badge.className = 'secret-new';
+            badge.textContent = 'NEW';
+            summary.appendChild(badge);
+          }
           const detail = document.createElement('p');
           detail.className = 'secret-detail';
           detail.textContent = entry.detail || 'Hello';
@@ -1050,7 +1090,24 @@
       for (let i = 0; i < saved.length; i++) {
         if (entryFor(saved[i]) && found.indexOf(saved[i]) === -1) found.push(saved[i]);
       }
+      const restoredSeen = loadSeen();
+      for (let i = 0; i < restoredSeen.length; i++) {
+        if (seen.indexOf(restoredSeen[i]) === -1) seen.push(restoredSeen[i]);
+      }
       renderList();
+
+      // Opening a secret's details retires its NEW badge for good.
+      // (toggle does not bubble, so listen on the capture phase)
+      list.addEventListener('toggle', function (e) {
+        const details = e.target;
+        if (details.tagName !== 'DETAILS' || !details.open) return;
+        const no = parseInt(details.getAttribute('data-no'), 10);
+        if (isNaN(no) || seen.indexOf(no) !== -1) return;
+        seen.push(no);
+        saveSeen();
+        const badge = details.querySelector('.secret-new');
+        if (badge) badge.parentNode.removeChild(badge);
+      }, true);
 
       function placeCircle() {
         const r = fab.getBoundingClientRect();
