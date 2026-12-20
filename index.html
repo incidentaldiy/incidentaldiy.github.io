@@ -696,7 +696,7 @@
       <h2 class="player-title">秘密</h2>
       <div class="secrets-body">
         <form class="secrets-form">
-          <input class="secrets-input" type="text" placeholder="输入新的秘密代码" aria-label="Secret code" autocomplete="off" spellcheck="false">
+          <input class="secrets-input" type="text" placeholder="输入神秘文本解锁新的秘密" aria-label="Secret code" autocomplete="off" spellcheck="false">
         </form>
         <ul class="tracks secrets-found"></ul>
       </div>
@@ -817,14 +817,17 @@
 
       // Once any song has played, the band's epitaph in the bio quietly
       // becomes a link; clicking that link unlocks the sponge (handled
-      // in the secrets script below).
+      // in the secrets script below). The armed state persists, so the
+      // links survive reloads.
       const EPITAPH_HREF = 'https://spongebob.fandom.com/wiki/One_Krabs_Trash?file=GPE40DVWEAAK_j0.jpg';
+      const ARMED_KEY = 'incidental-diy:epitaph-armed';
       const epitaphs = document.querySelectorAll('.hopes-dreams');
       let epitaphArmed = false;
 
       function armEpitaph() {
         if (epitaphArmed || epitaphs.length === 0) return;
         epitaphArmed = true;
+        try { window.localStorage.setItem(ARMED_KEY, '1'); } catch (e) {}
         for (let i = 0; i < epitaphs.length; i++) {
           const span = epitaphs[i];
           const link = document.createElement('a');
@@ -836,6 +839,10 @@
           span.parentNode.replaceChild(link, span);
         }
       }
+
+      try {
+        if (window.localStorage.getItem(ARMED_KEY)) armEpitaph();
+      } catch (e) {}
 
       const tracksList = player.querySelector('.tracks');
       let audio = null;
@@ -974,7 +981,7 @@
       };
 
       // The first secret is finding this list at all; it has no code.
-      const FIRST_SECRET = { no: 1, text: '找到这个“秘密”列表', detail: 'Hello' };
+      const FIRST_SECRET = { no: 1, text: '找到这个“秘密”列表', detail: '我们的网站包含了许多“秘密”，或讲述了专辑和歌曲的动机与故事，或是一些有趣的彩蛋。而你发现的第一个“秘密”，就是这个记录了所有已被你发现的“秘密”列表。:)' };
 
       const SECRETS_KEY = 'incidental-diy:secrets';
       const found = [FIRST_SECRET.no];
