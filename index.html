@@ -603,14 +603,51 @@
       animation: secret-shake 0.18s ease-in-out 2;
     }
 
+    .secrets-form {
+      position: relative;
+    }
+
+    /* Comic bubble: pops above the input, tail pointing down at it. */
     .secrets-feedback {
+      position: absolute;
+      bottom: calc(100% + 10px);
+      left: 1.4rem;
       margin: 0;
-      padding: 0.5rem 0.25rem 0;
-      min-height: 1.35em;
+      padding: 0.35rem 0.75rem;
+      background: #ffffff;
+      border: 1px solid rgba(34, 33, 29, 0.4);
+      border-radius: 0.5rem;
       font-family: "Chill Bitmap 16px", monospace;
       font-size: 16px;
       line-height: 1.35;
-      color: rgba(34, 33, 29, 0.55);
+      color: var(--ink);
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 5;
+      transform-origin: 0 100%;
+      animation: bubble-pop 0.18s cubic-bezier(0.2, 0.8, 0.2, 1.4);
+    }
+
+    .secrets-feedback:empty {
+      display: none;
+    }
+
+    .secrets-feedback::after {
+      content: '';
+      position: absolute;
+      bottom: -6px;
+      left: 0.9rem;
+      width: 10px;
+      height: 10px;
+      background: #ffffff;
+      border-right: 1px solid rgba(34, 33, 29, 0.4);
+      border-bottom: 1px solid rgba(34, 33, 29, 0.4);
+      transform: rotate(45deg);
+    }
+
+    @keyframes bubble-pop {
+      from { transform: scale(0.6); opacity: 0; }
+      to   { transform: scale(1); opacity: 1; }
     }
 
     .secrets-count {
@@ -746,8 +783,8 @@
       <div class="secrets-body">
         <form class="secrets-form">
           <input class="secrets-input" type="text" name="secret-code" placeholder="输入神秘文本解锁新的“秘密”，按“回车/换行”确认" aria-label="Secret code" autocomplete="on" spellcheck="true">
+          <p class="secrets-feedback" role="status"></p>
         </form>
-        <p class="secrets-feedback" role="status"></p>
         <p class="secrets-count" aria-live="polite"></p>
         <ul class="tracks secrets-found"></ul>
       </div>
@@ -1196,6 +1233,18 @@
         setOpen(!open);
       });
 
+      // The bubble speaks for a moment, then pops out of existence.
+      let feedbackTimer = null;
+
+      function showFeedback(text) {
+        feedback.textContent = text;
+        if (feedbackTimer) clearTimeout(feedbackTimer);
+        feedbackTimer = setTimeout(function () {
+          feedback.textContent = '';
+          feedbackTimer = null;
+        }, 2400);
+      }
+
       form.addEventListener('submit', function (e) {
         e.preventDefault();
         // Tolerant matching: lowercase and keep only ascii letters and
@@ -1205,12 +1254,12 @@
         const entry = SECRET_CODES[code];
         if (entry && revealSecret(entry.no)) {
           input.value = '';
-          feedback.textContent = 'found!';
+          showFeedback('found!');
         } else if (entry) {
-          feedback.textContent = 'already exists';
+          showFeedback('already exists');
           shakeInput();
         } else {
-          feedback.textContent = 'wrong';
+          showFeedback('wrong');
           shakeInput();
         }
       });
