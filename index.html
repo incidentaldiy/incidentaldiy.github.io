@@ -1131,6 +1131,10 @@
         return null;
       }
 
+      function secretNo(no) {
+        return 's' + (no < 10 ? '0' : '') + no;
+      }
+
       // Always shown in number order, never discovery order: finding s03
       // before s02 still lists s01, s03 until s02 shows up between them.
       function renderList() {
@@ -1151,7 +1155,7 @@
           }
           const no = document.createElement('span');
           no.className = 'secret-no';
-          no.textContent = 's' + (entry.no < 10 ? '0' : '') + entry.no;
+          no.textContent = secretNo(entry.no);
           summary.appendChild(no);
           summary.appendChild(document.createTextNode(entry.text));
           const detail = document.createElement('p');
@@ -1254,12 +1258,12 @@
         const entry = SECRET_CODES[code];
         if (entry && revealSecret(entry.no)) {
           input.value = '';
-          showFeedback('太好了，新的“秘密”！:-O');
+          showFeedback('太好了，新的“秘密” ' + secretNo(entry.no) + '！:-O');
         } else if (entry) {
-          showFeedback('已经找过了这个“秘密” ;D');
+          showFeedback('“秘密” ' + secretNo(entry.no) + ' 已经找过了 ;D');
           shakeInput();
         } else {
-          showFeedback(`输入了错误的文本 :'(`);
+          showFeedback(`输入了错误的神秘文本 :'(`);
           shakeInput();
         }
       });
