@@ -504,6 +504,20 @@
       color: var(--ink);
     }
 
+    /* Secrets number themselves (s01, s02, ...) by fixed identity, not by
+       list position, so the positional tracklist counter stays off. */
+    .secrets-found li::before {
+      content: none;
+    }
+
+    .secret-no {
+      color: rgba(34, 33, 29, 0.4);
+    }
+
+    .secret-no::after {
+      content: ' - ';
+    }
+
     @keyframes secret-shake {
       0%, 100% { transform: translateX(0); }
       25%      { transform: translateX(-4px); }
@@ -638,9 +652,7 @@
         <form class="secrets-form">
           <input class="secrets-input" type="text" placeholder="输入新的秘密代码" aria-label="Secret code" autocomplete="off" spellcheck="false">
         </form>
-        <ol class="tracks secrets-found">
-          <li>找到这个“秘密”列表</li>
-        </ol>
+        <ul class="tracks secrets-found"></ul>
       </div>
     </div>
   </aside>
@@ -906,20 +918,26 @@
         try { window.localStorage.setItem(UNLOCKED_KEY, '1'); } catch (err) {}
       });
 
-      // Secret codes live here: code (lowercase) -> revealed text.
-      // Add entries as the site grows new hiding places.
+      // Secret codes live here: code (lowercase) -> { no, text }. `no` is
+      // the secret's fixed number (shown as s01, s02, ...), independent
+      // of the order in which visitors find them. Add entries as the
+      // site grows new hiding places.
       const SECRET_CODES = {
-        // 'example-code': 'The example secret',
+        // 'example-code': { no: 2, text: 'The example secret' },
       };
 
+      // The first secret is finding this list at all; it has no code.
+      const FIRST_SECRET = { no: 1, text: '找到这个“秘密”列表' };
+
       const SECRETS_KEY = 'incidental-diy:secrets';
-      const found = [];
+      const found = [FIRST_SECRET.no];
 
       function loadFound() {
         try {
           const raw = window.localStorage.getItem(SECRETS_KEY);
-          const codes = raw ? JSON.parse(raw) : [];
-          return Array.isArray(codes) ? codes : [];
+          const nos = raw ? JSON.parse(raw) : [];
+          if (!Array.isArray(nos)) return [];
+          return nos.filter(function (n) { return typeof n === 'number'; });
         } catch (e) {
           return [];
         }
@@ -931,20 +949,46 @@
         } catch (e) {}
       }
 
-      function revealSecret(code) {
-        found.push(code);
-        const li = document.createElement('li');
-        li.textContent = SECRET_CODES[code];
-        list.appendChild(li);
-        saveFound();
+      function entryFor(no) {
+        if (no === FIRST_SECRET.no) return FIRST_SECRET;
+        for (const code in SECRET_CODES) {
+          if (SECRET_CODES[code].no === no) return SECRET_CODES[code];
+        }
+        return null;
       }
 
-      // Restore secrets from previous visits (the first entry is already
-      // in the markup; everything else was earned through codes).
+      // Always shown in number order, never discovery order: finding s03
+      // before s02 still lists s01, s03 until s02 shows up between them.
+      function renderList() {
+        while (list.firstChild) list.removeChild(list.firstChild);
+        found.sort(function (a, b) { return a - b; });
+        for (let i = 0; i < found.length; i++) {
+          const entry = entryFor(found[i]);
+          if (!entry) continue;
+          const li = document.createElement('li');
+          const no = document.createElement('span');
+          no.className = 'secret-no';
+          no.textContent = 's' + (entry.no < 10 ? '0' : '') + entry.no;
+          li.appendChild(no);
+          li.appendChild(document.createTextNode(entry.text));
+          list.appendChild(li);
+        }
+      }
+
+      function revealSecret(no) {
+        if (found.indexOf(no) !== -1) return false;
+        found.push(no);
+        saveFound();
+        renderList();
+        return true;
+      }
+
+      // Restore secrets from previous visits.
       const saved = loadFound();
       for (let i = 0; i < saved.length; i++) {
-        if (SECRET_CODES[saved[i]]) revealSecret(saved[i]);
+        if (entryFor(saved[i]) && found.indexOf(saved[i]) === -1) found.push(saved[i]);
       }
+      renderList();
 
       function placeCircle() {
         const r = fab.getBoundingClientRect();
@@ -984,9 +1028,8 @@
 
       form.addEventListener('submit', function (e) {
         e.preventDefault();
-        const code = input.value.trim().toLowerCase();
-        if (SECRET_CODES[code] && found.indexOf(code) === -1) {
-          revealSecret(code);
+        const entry = SECRET_CODES[input.value.trim().toLowerCase()];
+        if (entry && revealSecret(entry.no)) {
           input.value = '';
         } else {
           // Unknown (or already used) code: just shake it off.
