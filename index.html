@@ -1205,7 +1205,11 @@
           li.appendChild(details);
           list.appendChild(li);
         }
-        count.textContent = '你已经找到了 ' + found.length + '/' + TOTAL_SECRETS + ' 个“秘密” :D';
+        if (found.length === TOTAL_SECRETS) {
+          count.textContent = 'You have unlocked ALL ' + TOTAL_SECRETS + ' secrets, NICE';
+        } else {
+          count.textContent = '你已经找到了 ' + found.length + '/' + TOTAL_SECRETS + ' 个“秘密” :D';
+        }
       }
 
       function revealSecret(no) {
