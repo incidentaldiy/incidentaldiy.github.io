@@ -497,6 +497,8 @@
       font-size: 16px;
       line-height: 1.35;
       color: var(--ink);
+      resize: none;
+      height: auto;
     }
 
     .secrets-input::placeholder {
@@ -782,7 +784,7 @@
       <h2 class="player-title">秘密</h2>
       <div class="secrets-body">
         <form class="secrets-form">
-          <input class="secrets-input" type="text" name="secret-code" placeholder="输入神秘文本解锁新的“秘密”，按“回车/换行”确认" aria-label="Secret code" autocomplete="on" spellcheck="true">
+          <textarea class="secrets-input" name="secret-code" rows="2" placeholder="输入神秘文本解锁新的“秘密”，按“回车/换行”确认" aria-label="Secret code" autocomplete="on" spellcheck="true"></textarea>
           <p class="secrets-feedback" role="status"></p>
         </form>
         <p class="secrets-count" aria-live="polite"></p>
@@ -1248,6 +1250,16 @@
           feedbackTimer = null;
         }, 4800);
       }
+
+      // The textarea wraps its placeholder, but Enter still means
+      // "confirm": submit instead of inserting a newline. Shift+Enter
+      // keeps a real line break for comfortable code typing.
+      input.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          form.requestSubmit();
+        }
+      });
 
       form.addEventListener('submit', function (e) {
         e.preventDefault();
