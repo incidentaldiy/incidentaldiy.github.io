@@ -924,7 +924,6 @@
         modal.setAttribute('aria-hidden', String(!open));
         fab.setAttribute('aria-expanded', String(open));
         if (next) {
-          input.focus();
           document.dispatchEvent(new CustomEvent('incidental:modal-open', { detail: { id: 'secrets' } }));
         }
       }
