@@ -590,6 +590,15 @@
       animation: secret-shake 0.18s ease-in-out 2;
     }
 
+    .secrets-count {
+      margin: 0;
+      padding: 0.6rem 0.25rem;
+      font-family: "Chill Bitmap 16px", monospace;
+      font-size: 16px;
+      line-height: 1.35;
+      color: rgba(34, 33, 29, 0.55);
+    }
+
     /* ---------- Portrait screens: stack the cast taller ---------- */
 
     @media (max-aspect-ratio: 4/5) {
@@ -714,6 +723,7 @@
         <form class="secrets-form">
           <input class="secrets-input" type="text" placeholder="输入神秘文本解锁新的秘密" aria-label="Secret code" autocomplete="off" spellcheck="false">
         </form>
+        <p class="secrets-count" aria-live="polite"></p>
         <ul class="tracks secrets-found"></ul>
       </div>
     </div>
@@ -960,6 +970,7 @@
       const modal = document.getElementById('secrets');
       const form = modal.querySelector('.secrets-form');
       const input = modal.querySelector('.secrets-input');
+      const count = modal.querySelector('.secrets-count');
       const list = modal.querySelector('.secrets-found');
       const LEARNED_KEY = 'incidental-diy:sponge-learned';
       const UNLOCKED_KEY = 'incidental-diy:secrets-unlocked';
@@ -993,11 +1004,17 @@
       // is the collapsible body under the summary. Add entries as the
       // site grows new hiding places.
       const SECRET_CODES = {
-        // 'example-code': { no: 2, text: 'The example secret', detail: 'Hello' },
+        'hereliessquidwardshopesanddreams': {
+          no: 2,
+          text: "HERE LiES SQUiDWARD'S HOPES AND DREAMS",
+          detail: 'Hello',
+        },
       };
 
       // The first secret is finding this list at all; it has no code.
       const FIRST_SECRET = { no: 1, text: '找到这个“秘密”列表', detail: '我们的网站包含了许多“秘密”，或讲述了专辑和歌曲的动机与故事，或是一些有趣的彩蛋。而你发现的第一个“秘密”，就是这个记录了所有已被你发现的“秘密”列表。:)' };
+
+      const TOTAL_SECRETS = 1 + Object.keys(SECRET_CODES).length;
 
       const SECRETS_KEY = 'incidental-diy:secrets';
       const SEEN_KEY = 'incidental-diy:secrets-seen';
@@ -1077,6 +1094,7 @@
           li.appendChild(details);
           list.appendChild(li);
         }
+        count.textContent = 'You have unlocked ' + found.length + '/' + TOTAL_SECRETS + ' secrets.';
       }
 
       function revealSecret(no) {
@@ -1149,7 +1167,11 @@
 
       form.addEventListener('submit', function (e) {
         e.preventDefault();
-        const entry = SECRET_CODES[input.value.trim().toLowerCase()];
+        // Tolerant matching: lowercase and keep only ascii letters and
+        // digits, so "  HERE  LiES  SQUiDWARD'S  HOPES AND DREAMS "
+        // still lands on the canonical code.
+        const code = input.value.toLowerCase().replace(/[^a-z0-9]/g, '');
+        const entry = SECRET_CODES[code];
         if (entry && revealSecret(entry.no)) {
           input.value = '';
         } else {
