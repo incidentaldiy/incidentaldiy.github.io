@@ -550,18 +550,22 @@
       color: rgba(34, 33, 29, 0.55);
     }
 
-    /* Fresh finds wear a NEW badge, pulsing its colors into a negative
-       like the unlearned fabs; opening the details retires it for good. */
+    /* Fresh finds wear a NEW badge above the summary row, pulsing its
+       colors into a negative like the unlearned fabs; opening the
+       details retires it for good. */
     .secret-new {
       display: inline-block;
-      margin-left: 0.6em;
+      padding: 0.95rem 0.25rem 0;
       font-family: "Chill Bitmap 7px", monospace;
       font-size: 7px;
       line-height: 1;
       letter-spacing: 0.08em;
-      vertical-align: 0.35em;
       color: var(--ink);
       animation: fab-invert 2.4s ease-in-out infinite;
+    }
+
+    details:has(> .secret-new) summary {
+      padding-top: 0.4rem;
     }
 
     /* Secrets number themselves (s01, s02, ...) by fixed identity, not by
@@ -1055,18 +1059,18 @@
           const li = document.createElement('li');
           const details = document.createElement('details');
           details.setAttribute('data-no', String(entry.no));
+          if (seen.indexOf(entry.no) === -1) {
+            const badge = document.createElement('span');
+            badge.className = 'secret-new';
+            badge.textContent = 'NEW';
+            details.appendChild(badge);
+          }
           const summary = document.createElement('summary');
           const no = document.createElement('span');
           no.className = 'secret-no';
           no.textContent = 's' + (entry.no < 10 ? '0' : '') + entry.no;
           summary.appendChild(no);
           summary.appendChild(document.createTextNode(entry.text));
-          if (seen.indexOf(entry.no) === -1) {
-            const badge = document.createElement('span');
-            badge.className = 'secret-new';
-            badge.textContent = 'NEW';
-            summary.appendChild(badge);
-          }
           const detail = document.createElement('p');
           detail.className = 'secret-detail';
           detail.textContent = entry.detail || 'Hello';
