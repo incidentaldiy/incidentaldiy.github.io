@@ -471,23 +471,19 @@
       display: block;
     }
 
-    .secrets-body {
-      border-top: 1px solid rgba(34, 33, 29, 0.12);
-    }
 
     .secrets-input {
       display: block;
       width: 100%;
       margin: 0;
-      padding: 0.95rem 0.25rem;
-      border: 0;
-      border-bottom: 1px solid rgba(34, 33, 29, 0.12);
+      padding: 0.95rem 1.2rem;
+      border: 1px solid rgba(34, 33, 29, 0.12);
+      border-radius: 999px;
       background: transparent;
       font-family: "Chill Bitmap 16px", monospace;
       font-size: 16px;
       line-height: 1.35;
       color: var(--ink);
-      border-radius: 0;
     }
 
     .secrets-input::placeholder {
@@ -501,6 +497,10 @@
 
     /* Found secrets are achievements: never gray like unreleased tracks.
        Each row is a <details>; the summary carries the row chrome. */
+    .secrets-found {
+      border-top: 0;
+    }
+
     .secrets-found li {
       display: block;
       padding: 0;
