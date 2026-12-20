@@ -499,9 +499,55 @@
       outline-offset: -3px;
     }
 
-    /* Found secrets are achievements: never gray like unreleased tracks. */
+    /* Found secrets are achievements: never gray like unreleased tracks.
+       Each row is a <details>; the summary carries the row chrome. */
     .secrets-found li {
+      display: block;
+      padding: 0;
       color: var(--ink);
+    }
+
+    .secrets-found summary {
+      display: block;
+      padding: 0.95rem 0.25rem;
+      cursor: pointer;
+      list-style: none;
+      text-decoration: underline;
+      text-decoration-color: transparent;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.22em;
+      transition: text-decoration-color 0.2s ease;
+    }
+
+    .secrets-found summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .secrets-found summary::after {
+      content: '▸';
+      float: right;
+      color: rgba(34, 33, 29, 0.4);
+      transition: transform 0.2s ease;
+    }
+
+    .secrets-found details[open] summary::after {
+      transform: rotate(90deg);
+    }
+
+    .secrets-found summary:hover,
+    .secrets-found summary:focus-visible {
+      text-decoration-color: rgba(34, 33, 29, 0.45);
+    }
+
+    .secrets-found summary:focus-visible {
+      outline: 3px solid #f5d020;
+      outline-offset: -3px;
+    }
+
+    .secret-detail {
+      margin: 0;
+      padding: 0 0.25rem 0.95rem;
+      color: rgba(34, 33, 29, 0.55);
     }
 
     /* Secrets number themselves (s01, s02, ...) by fixed identity, not by
@@ -918,16 +964,17 @@
         try { window.localStorage.setItem(UNLOCKED_KEY, '1'); } catch (err) {}
       });
 
-      // Secret codes live here: code (lowercase) -> { no, text }. `no` is
-      // the secret's fixed number (shown as s01, s02, ...), independent
-      // of the order in which visitors find them. Add entries as the
+      // Secret codes live here: code (lowercase) -> { no, text, detail }.
+      // `no` is the secret's fixed number (shown as s01, s02, ...),
+      // independent of the order in which visitors find them; `detail`
+      // is the collapsible body under the summary. Add entries as the
       // site grows new hiding places.
       const SECRET_CODES = {
-        // 'example-code': { no: 2, text: 'The example secret' },
+        // 'example-code': { no: 2, text: 'The example secret', detail: 'Hello' },
       };
 
       // The first secret is finding this list at all; it has no code.
-      const FIRST_SECRET = { no: 1, text: '找到这个“秘密”列表' };
+      const FIRST_SECRET = { no: 1, text: '找到这个“秘密”列表', detail: 'Hello' };
 
       const SECRETS_KEY = 'incidental-diy:secrets';
       const found = [FIRST_SECRET.no];
@@ -966,11 +1013,19 @@
           const entry = entryFor(found[i]);
           if (!entry) continue;
           const li = document.createElement('li');
+          const details = document.createElement('details');
+          const summary = document.createElement('summary');
           const no = document.createElement('span');
           no.className = 'secret-no';
           no.textContent = 's' + (entry.no < 10 ? '0' : '') + entry.no;
-          li.appendChild(no);
-          li.appendChild(document.createTextNode(entry.text));
+          summary.appendChild(no);
+          summary.appendChild(document.createTextNode(entry.text));
+          const detail = document.createElement('p');
+          detail.className = 'secret-detail';
+          detail.textContent = entry.detail || 'Hello';
+          details.appendChild(summary);
+          details.appendChild(detail);
+          li.appendChild(details);
           list.appendChild(li);
         }
       }
