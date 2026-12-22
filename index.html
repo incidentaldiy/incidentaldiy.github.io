@@ -223,18 +223,13 @@
     article h1 { font-size: 28px; }
     article h2 { font-size: 21px; }
 
-    /* Chapter marks: identify the two section levels, never the track
-       titles below them. The shades are Block Elements, absent from the
-       Chill faces, so they come from the browser's generic monospace. */
-    article h1::before,
     article h2::before {
-      font-family: monospace;
+      font-family: sans-serif;
       margin-right: 0.6em;
       font-weight: 400;
     }
 
-    article h1::before { content: '\259a'; }
-    article h2::before { content: '\259e'; }
+    article h2::before { content: '\2023'; }
 
     article a {
       color: inherit;
@@ -828,7 +823,7 @@
         <li>Athlete frowner</li>
         <li>
           <button class="track" type="button" data-src="public/plzaskmeboutmyday.mp3" aria-pressed="false">
-            <span class="track-glyph" aria-hidden="true">&#9654;&#xFE0E;</span>
+            <span class="track-glyph" aria-hidden="true">&#9658;</span>
             <span class="track-eq" aria-hidden="true"><i></i><i></i><i></i></span>
             <span class="track-name">Plzaskmeboutmyday</span>
           </button>
