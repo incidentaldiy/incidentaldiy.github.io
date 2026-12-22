@@ -223,6 +223,19 @@
     article h1 { font-size: 28px; }
     article h2 { font-size: 21px; }
 
+    /* Chapter marks: identify the two section levels, never the track
+       titles below them. The shades are Block Elements, absent from the
+       Chill faces, so they come from the browser's generic monospace. */
+    article h1::before,
+    article h2::before {
+      font-family: monospace;
+      margin-right: 0.6em;
+      font-weight: 400;
+    }
+
+    article h1::before { content: '\259a'; }
+    article h2::before { content: '\259e'; }
+
     article a {
       color: inherit;
       text-decoration: underline;
@@ -760,15 +773,15 @@
   <main>
     <article>
       <h1>Here lies ya hopes n dreams</h1>
-      <h2>About Us.</h2>
+      <h2>About Us</h2>
       <p><span class="hopes-dreams">Here lies ya hopes n dreams</span> 是来自深圳的三人慢核乐队，沉溺于 Karate 式清音与合唱的吉他音色，叠加 Duster 式平淡无奇的琶音片段，最终在 Dry Cleaning 式死盘人声中排列整齐。</p>
       <p>贝斯/主唱：Anqur<br/>吉他：Levi<br/>鼓：智智</p>
       <p><span class="hopes-dreams">Here lies ya hopes n dreams</span> is a Shenzhen-based 3-piece slowcore band, desperately immersed in Karate-sque clean and chorus-textured guitar, layered with Duster-like minimal arpeggios, then eventually wired to the Dry Cleaning-style deadpan vocals.</p>
       <p>Bass/vocal: Anqur<br/>Guitar: Levi<br/>Drums: Zhizhi</p>
-      <h2>Incidental.</h2>
+      <h2>Incidental</h2>
       <p>首张全长专辑《<a href="https://spongebob.fandom.com/wiki/List_of_incidental_characters#:~:text=Regular-,incidentals,-These" target="_blank" rel="noopener noreferrer">Incidental</a>》自主发行于 2027 年。专辑封面图由 <a href="https://xhslink.com/o/3D4jnHfWU44#:~:text=pipisnake333" target="_blank" rel="noopener noreferrer">王月LUNA</a> 手绘完成。专辑录制于成都的家中，由 <a href="https://banyanriver.bandcamp.com#:~:text=BanyanRiver" target="_blank" rel="noopener noreferrer">四四元</a> 在广州完成混音和母带制作。</p>
       <p><a href="https://spongebob.fandom.com/wiki/List_of_incidental_characters#:~:text=Regular-,incidentals,-These" target="_blank" rel="noopener noreferrer">Incidental</a> is the full-length debut album self-released in 2027. Cover painting by <a href="https://xhslink.com/o/3D4jnHfWU44#:~:text=pipisnake333" target="_blank" rel="noopener noreferrer">王月LUNA</a>. Recorded at home in Chengdu, mixed and mastered by <a href="https://banyanriver.bandcamp.com#:~:text=BanyanRiver" target="_blank" rel="noopener noreferrer">四四元</a> in Guangzhou.</p>
-      <h2>Booklet.</h2>
+      <h2>Track listing</h2>
       <h3>Carnival's in town</h3>
       <p>A fish getting hauled up is having an air crash<br/>一只被拉出水面的鱼正在经历一场空难</p>
       <p>The sound of surprises, the smell of gas<br/>惊吓的呼喊和燃油的气味</p>
