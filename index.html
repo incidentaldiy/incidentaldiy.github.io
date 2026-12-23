@@ -152,19 +152,17 @@
       filter: drop-shadow(0 16px 22px rgba(0, 0, 0, 0.16));
     }
 
-    /* The combined girl-and-faucet art (1055x1491, aspect 1.4133) sits
-       exactly centered in the stage. Percentage margins resolve against
-       the stage width, so the numbers are plain arithmetic:
-       80% wide -> 113.1% tall in stage-width terms -> -56.5% margin-top,
-       with left/top at 50%. No transforms involved, so the scroll
-       parallax (JS, on the actor) and the bob (CSS, on the img) stay
-       independent. */
+    /* The combined girl-and-faucet art sits centered on its 50%/50%
+       anchor: -40% margin-left is half of the 80% width; the -55%
+       margin-top is hand-tuned. Percentage margins resolve against the
+       stage width. No transforms involved, so the scroll parallax (JS,
+       on the actor) and the bob (CSS, on the img) stay independent. */
     .evil-girl {
       left: 50%;
       top: 50%;
       width: 80%;
       margin-left: -40%;
-      margin-top: -56.5%;
+      margin-top: -55%;
     }
 
     /* Constant bobbing. Kept on even with reduced motion: the floating
@@ -807,14 +805,14 @@
     /* ---------- Portrait screens: stack the cast taller ---------- */
 
     @media (max-aspect-ratio: 4/5) {
-      /* Taller stage (aspect 0.8): the creature spans the full stage
-         width, 141.3% of stage width tall -> margin-top -70.7%. */
+      /* Taller stage (aspect 0.8): 140% wide, so -70% margin-left keeps
+         it horizontally centered; the -80% margin-top is hand-tuned. */
       .evil-girl {
         left: 50%;
         top: 50%;
-        width: 100%;
-        margin-left: -50%;
-        margin-top: -70.7%;
+        width: 140%;
+        margin-left: -70%;
+        margin-top: -80%;
       }
 
       article p {
