@@ -20,7 +20,7 @@
   <link rel="icon" type="image/svg+xml" href="public/favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="public/favicon.png">
   <link rel="apple-touch-icon" sizes="180x180" href="public/apple-touch-icon.png">
-  <link rel="preload" href="public/chillbitmap-7px.ttf?v=ceb15d6b" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="public/chillbitmap-7px.ttf?v=fb51eac5" as="font" type="font/ttf" crossorigin>
   <style>
     /*
      * The page is one painting on white paper: a ceiling on top, a floor at
@@ -32,7 +32,7 @@
 
     @font-face {
       font-family: "Chill Bitmap 7px";
-      src: url("public/chillbitmap-7px.ttf?v=ceb15d6b") format("truetype");
+      src: url("public/chillbitmap-7px.ttf?v=fb51eac5") format("truetype");
       font-weight: 400;
       font-style: normal;
       font-display: swap;
@@ -40,7 +40,7 @@
 
     @font-face {
       font-family: "Chill Bitmap 16px";
-      src: url("public/chillbitmap-16px.ttf?v=44d012c0") format("truetype");
+      src: url("public/chillbitmap-16px.ttf?v=7e3a104e") format("truetype");
       font-weight: 400;
       font-style: normal;
       font-display: swap;
@@ -903,8 +903,8 @@
         </form>
         <p class="secrets-count" aria-live="polite"></p>
         <p class="secrets-sort" role="group" aria-label="Sort secrets">
-          <button type="button" class="secrets-sort-btn" data-sort="time" aria-pressed="false">按时间</button>
-          <button type="button" class="secrets-sort-btn" data-sort="no" aria-pressed="true">按编号</button>
+          <button type="button" class="secrets-sort-btn" data-sort="time" aria-pressed="false">按时间排序</button>
+          <button type="button" class="secrets-sort-btn" data-sort="no" aria-pressed="true">按编号排序</button>
         </p>
         <ul class="tracks secrets-found"></ul>
       </div>
@@ -1255,6 +1255,8 @@
       // a clock reading but keeps its own index: two finds inside the same
       // millisecond still order the way they happened.
       // { no, at } or, for finds recorded before timestamps existed, { no }.
+      // The first secret arrives with the list itself, so it is stamped
+      // here; a later restore replaces this entry with the saved one.
       const found = [{ no: FIRST_SECRET.no, at: Date.now() }];
       const seen = [];
       let order = 'no';
@@ -1340,9 +1342,10 @@
       }
 
       // Two orders are on offer: by number, so finding s03 before s02
-      // still slots s03 between s01 and s04, or by when each was found.
-      // Finds from before timestamps were recorded have no clock reading;
-      // they sink to the bottom of the time order but keep their order.
+      // still slots s03 between s01 and s04, or newest first by when each
+      // was found. Finds from before timestamps were recorded have no
+      // clock reading; they sink to the bottom of the time order but
+      // keep their relative order.
       function orderedList() {
         const rows = found.filter(function (f) { return entryFor(f.no) !== null; });
         if (order === 'time') {
@@ -1352,7 +1355,7 @@
               if (at === null && bt === null) return a.i - b.i;
               if (at === null) return 1;
               if (bt === null) return -1;
-              return (at - bt) || (a.i - b.i);
+              return (bt - at) || (b.i - a.i);
             })
             .map(function (row) { return row.f; });
         }
@@ -1414,10 +1417,18 @@
         return true;
       }
 
-      // Restore secrets from previous visits, keeping discovery order.
+      // Restore secrets from previous visits, keeping discovery order. The
+      // saved copy wins over the provisional first-secret stamp above, so
+      // a returning visitor keeps the moment they first got the list.
       const saved = loadFound();
       for (let i = 0; i < saved.length; i++) {
-        if (entryFor(saved[i].no) && !isFound(saved[i].no)) found.push(saved[i]);
+        const existing = foundFor(saved[i].no);
+        if (!entryFor(saved[i].no)) continue;
+        if (existing) {
+          if (saved[i].at !== null) existing.at = saved[i].at;
+        } else {
+          found.push(saved[i]);
+        }
       }
       order = loadOrder();
       const restoredSeen = loadSeen();
