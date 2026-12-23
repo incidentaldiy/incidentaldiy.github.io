@@ -20,7 +20,7 @@
   <link rel="icon" type="image/svg+xml" href="public/favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="public/favicon.png">
   <link rel="apple-touch-icon" sizes="180x180" href="public/apple-touch-icon.png">
-  <link rel="preload" href="public/chillbitmap-7px.ttf?v=6258c231" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="public/chillbitmap-7px.ttf?v=d7c1dccc" as="font" type="font/ttf" crossorigin>
   <style>
     /*
      * The page is one painting on white paper: a ceiling on top, a floor at
@@ -32,7 +32,7 @@
 
     @font-face {
       font-family: "Chill Bitmap 7px";
-      src: url("public/chillbitmap-7px.ttf?v=6258c231") format("truetype");
+      src: url("public/chillbitmap-7px.ttf?v=d7c1dccc") format("truetype");
       font-weight: 400;
       font-style: normal;
       font-display: swap;
@@ -40,7 +40,7 @@
 
     @font-face {
       font-family: "Chill Bitmap 16px";
-      src: url("public/chillbitmap-16px.ttf?v=c9cc8865") format("truetype");
+      src: url("public/chillbitmap-16px.ttf?v=e55827c4") format("truetype");
       font-weight: 400;
       font-style: normal;
       font-display: swap;
@@ -592,6 +592,11 @@
        code itself inverted so it reads as a key rather than a sentence. */
     .secret-meta {
       color: rgba(34, 33, 29, 0.4);
+    }
+
+    .secret-meta::before {
+      content: '\2023';
+      margin-right: 0.4em;
     }
 
     .secret-meta code {
