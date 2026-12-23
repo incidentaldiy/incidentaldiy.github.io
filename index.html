@@ -602,10 +602,25 @@
     .secret-meta code {
       margin-right: 0.75em;
       padding: 0 0.25em;
-      background: var(--ink);
-      color: #ffffff;
+      /* A soft grey chip: its text matches the chip until hover or tap
+         brings it out, so the code is there but unreadable at a glance. */
+      background: #767571;
+      color: #767571;
       font: inherit;
       word-break: break-all;
+      transition: color 0.2s ease;
+    }
+
+    /* Hover brings the text out of the grey on pointer devices; touch
+       screens get the same result from a tap (kept in .revealed). */
+    @media (hover: hover) {
+      .secret-meta code:hover {
+        color: #ffffff;
+      }
+    }
+
+    .secret-meta code.revealed {
+      color: #ffffff;
     }
 
     .secret-detail a {
@@ -1293,6 +1308,8 @@
       // back to now for a visitor who is only now unlocking it.
       const found = [{ no: FIRST_SECRET.no, at: unlockedAt }];
       const seen = [];
+      // Codes a touch user has tapped open; shown revealed from then on.
+      const revealed = [];
       let order = 'no';
 
       function loadSeen() {
@@ -1399,6 +1416,9 @@
         if (code !== null) {
           const codeEl = document.createElement('code');
           codeEl.textContent = code;
+          // Renders rebuild the list, so a tapped-open code has to
+          // remember itself across them via the revealed list.
+          if (revealed.indexOf(code) !== -1) codeEl.classList.add('revealed');
           row.appendChild(codeEl);
         }
         const when = document.createElement('span');
@@ -1529,6 +1549,16 @@
         const badge = details.querySelector('.secret-new');
         if (badge) badge.parentNode.removeChild(badge);
       }, true);
+
+      // Touch screens have no hover, so a tap reveals the code for good.
+      // Pointer devices keep the CSS :hover path and never take this.
+      list.addEventListener('click', function (e) {
+        const codeEl = e.target.closest('.secret-meta code');
+        if (!codeEl || codeEl.classList.contains('revealed')) return;
+        if (!window.matchMedia('(hover: none)').matches) return;
+        codeEl.classList.add('revealed');
+        if (revealed.indexOf(codeEl.textContent) === -1) revealed.push(codeEl.textContent);
+      });
 
       function placeCircle() {
         const r = fab.getBoundingClientRect();
