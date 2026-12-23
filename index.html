@@ -1313,6 +1313,15 @@
         // must not move s01 up the list.
         if (unlockedAt !== null) return;
         unlockedAt = Date.now();
+        // The provisional first-secret stamp was seeded before the reveal
+        // time was known; now that it is, date s01 from this moment and
+        // re-render so its proof row shows the stamp.
+        const first = foundFor(FIRST_SECRET.no);
+        if (first && first.at === null) {
+          first.at = unlockedAt;
+          saveFound();
+          renderList();
+        }
         try { window.localStorage.setItem(UNLOCKED_KEY, JSON.stringify({ at: unlockedAt })); } catch (err) {}
       });
 
