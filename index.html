@@ -601,7 +601,9 @@
 
     .secret-meta code {
       margin-right: 0.75em;
-      padding: 0 0.25em;
+      /* The glyphs dip 3px below the line box (hhea descent is 2px), so
+         the chip needs vertical padding or p/g/y pokes out the bottom. */
+      padding: 2px 0.25em;
       /* A soft grey chip: its text matches the chip until hover or tap
          brings it out, so the code is there but unreadable at a glance. */
       background: #767571;
