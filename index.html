@@ -903,8 +903,8 @@
         </form>
         <p class="secrets-count" aria-live="polite"></p>
         <p class="secrets-sort" role="group" aria-label="Sort secrets">
-          <button type="button" class="secrets-sort-btn" data-sort="time" aria-pressed="false">按时间排序</button>
-          <button type="button" class="secrets-sort-btn" data-sort="no" aria-pressed="true">按编号排序</button>
+          <button type="button" class="secrets-sort-btn" data-sort="time" aria-pressed="false">NEW</button>
+          <button type="button" class="secrets-sort-btn" data-sort="no" aria-pressed="true">No.</button>
         </p>
         <ul class="tracks secrets-found"></ul>
       </div>
@@ -1188,10 +1188,19 @@
       } catch (e) {}
 
       // The sponge stays revealed across visits once its tombstone link
-      // (armed in the bio by playing a song) has been clicked.
+      // (armed in the bio by playing a song) has been clicked. The moment
+      // it appeared is also when s01 became findable, so that arrival
+      // time is s01's discovery time; older saves hold a bare '1' and
+      // leave it unknown.
+      let unlockedAt = null;
       try {
-        if (window.localStorage.getItem(UNLOCKED_KEY)) {
+        const raw = window.localStorage.getItem(UNLOCKED_KEY);
+        if (raw) {
           document.documentElement.classList.add('secrets-unlocked');
+          const saved = JSON.parse(raw);
+          if (saved && typeof saved === 'object' && typeof saved.at === 'number') {
+            unlockedAt = saved.at;
+          }
         }
       } catch (e) {}
 
@@ -1199,7 +1208,11 @@
         const link = e.target.closest('a.hopes-dreams');
         if (!link) return;
         document.documentElement.classList.add('secrets-unlocked');
-        try { window.localStorage.setItem(UNLOCKED_KEY, '1'); } catch (err) {}
+        // Only the first reveal counts: clicking a tombstone again later
+        // must not move s01 up the list.
+        if (unlockedAt !== null) return;
+        unlockedAt = Date.now();
+        try { window.localStorage.setItem(UNLOCKED_KEY, JSON.stringify({ at: unlockedAt })); } catch (err) {}
       });
 
       // ------------------------------------------------------------------
@@ -1255,9 +1268,10 @@
       // a clock reading but keeps its own index: two finds inside the same
       // millisecond still order the way they happened.
       // { no, at } or, for finds recorded before timestamps existed, { no }.
-      // The first secret arrives with the list itself, so it is stamped
-      // here; a later restore replaces this entry with the saved one.
-      const found = [{ no: FIRST_SECRET.no, at: Date.now() }];
+      // The first secret becomes findable the moment the sponge appears,
+      // so it is stamped with that reveal time when it is known. Falls
+      // back to now for a visitor who is only now unlocking it.
+      const found = [{ no: FIRST_SECRET.no, at: unlockedAt }];
       const seen = [];
       let order = 'no';
 
