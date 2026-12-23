@@ -1152,7 +1152,6 @@
       // link unlocks the sponge (handled in the secrets script below),
       // and the armed state persists so the links survive reloads.
       const ARMED_KEY = 'incidental-diy:secret-links-armed';
-      const LEGACY_ARMED_KEY = 'incidental-diy:epitaph-armed';
       const secretSpans = document.querySelectorAll('.secret-link');
       let secretLinksArmed = false;
 
@@ -1174,8 +1173,7 @@
       }
 
       try {
-        if (window.localStorage.getItem(ARMED_KEY) ||
-            window.localStorage.getItem(LEGACY_ARMED_KEY)) armSecretLinks();
+        if (window.localStorage.getItem(ARMED_KEY)) armSecretLinks();
       } catch (e) {}
 
       const tracksList = player.querySelector('.tracks');
