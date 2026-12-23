@@ -176,6 +176,16 @@
       50%      { transform: translateY(11px); }
     }
 
+    /* While the page is actually scrolling, every infinite animation
+       holds still: the compositor spends its frame budget on the
+       scroll-driven transforms instead, and iOS momentum stays smooth.
+       Pausing freezes mid-pose and resumes where it left off once
+       scrolling settles, so there is no snap either way. */
+    html.is-scrolling .evil-girl img,
+    html.is-scrolling .fab:not(.learned) .fab-glyph {
+      animation-play-state: paused;
+    }
+
     /* ---------- The long text ---------- */
 
     main {
@@ -1037,6 +1047,10 @@
       let floorH = 0;
       let maxScroll = 1;
       let ticking = false;
+      // Paragraph positions cached against the document; the scroll
+      // handler reads these instead of touching layout.
+      let tops = null;
+      let heights = null;
 
       function clamp01(x) {
         return Math.min(1, Math.max(0, x));
@@ -1054,6 +1068,27 @@
         ceilH = ceil.offsetHeight;
         floorH = floor.offsetHeight;
         maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
+
+        // Every paragraph's offset is cached against the document, so the
+        // scroll handler below never has to read layout again. Reading a
+        // rect per paragraph every frame forces a full layout each one
+        // (the previous frame's .visible writes dirty the tree), and that
+        // hidden reflow loop is what janks scrolling on iOS. offsetTop
+        // walks the offsetParent chain and — unlike getBoundingClientRect
+        // — ignores the reveal transition's transform, so the values hold
+        // whether an element is still hidden or already visible.
+        tops = new Array(paragraphs.length);
+        heights = new Array(paragraphs.length);
+        for (let i = 0; i < paragraphs.length; i++) {
+          let el = paragraphs[i];
+          let top = 0;
+          while (el) {
+            top += el.offsetTop;
+            el = el.offsetParent;
+          }
+          tops[i] = top;
+          heights[i] = paragraphs[i].offsetHeight;
+        }
       }
 
       function update() {
@@ -1061,12 +1096,9 @@
 
         const scrollY = window.scrollY || window.pageYOffset;
 
-        // Read phase: every layout-forcing read happens before the first
-        // style write, so the browser lays out at most once per frame.
-        const rects = [];
-        for (let i = 0; i < paragraphs.length; i++) {
-          rects.push(paragraphs[i].getBoundingClientRect());
-        }
+        // No layout reads in here: positions come from the offsets cached
+        // by measure(), so this handler is pure writes and scrolling never
+        // forces a synchronous layout.
 
         // Ceiling and floor open at different speeds, then drift apart
         // slowly for the rest of the page. Neither ever leaves the screen.
@@ -1089,9 +1121,9 @@
         const windowTop = stageTop + ceilH + ceilShift;
         const windowBottom = stageBottom - floorH + floorShift;
         for (let i = 0; i < paragraphs.length; i++) {
-          const r = rects[i];
-          const inside = Math.min(r.bottom, windowBottom) - Math.max(r.top, windowTop);
-          const room = Math.min(r.height, windowBottom - windowTop);
+          const top = tops[i] - scrollY;
+          const inside = Math.min(top + heights[i], windowBottom) - Math.max(top, windowTop);
+          const room = Math.min(heights[i], windowBottom - windowTop);
           paragraphs[i].classList.toggle('visible', room > 0 && inside / room > 0.9);
         }
       }
@@ -1108,12 +1140,37 @@
         requestUpdate();
       }
 
+      // While scrolling, the html element carries .is-scrolling so the
+      // CSS holds the infinite bob and FAB pulse. The mark lingers a
+      // moment past the last scroll event, then the animations resume
+      // exactly where they froze.
+      let settleTimer = null;
+
+      function markScrolling() {
+        if (settleTimer === null) {
+          document.documentElement.classList.add('is-scrolling');
+        }
+        clearTimeout(settleTimer);
+        settleTimer = setTimeout(function () {
+          settleTimer = null;
+          document.documentElement.classList.remove('is-scrolling');
+        }, 180);
+      }
+
       measure();
       update();
 
-      window.addEventListener('scroll', requestUpdate, { passive: true });
+      window.addEventListener('scroll', function () {
+        markScrolling();
+        requestUpdate();
+      }, { passive: true });
       window.addEventListener('resize', onResize);
       window.addEventListener('load', onResize);
+      // Bitmap fonts swap in late and reflow the article; re-measure once
+      // they settle, or the cached paragraph offsets go stale.
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(onResize);
+      }
     })();
 
     (function () {
