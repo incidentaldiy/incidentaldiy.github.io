@@ -1392,7 +1392,7 @@
       const seen = [];
       // Codes a touch user has tapped open; shown revealed from then on.
       const revealed = [];
-      let order = 'no';
+      let order = 'time';
 
       function loadSeen() {
         try {
@@ -1450,9 +1450,10 @@
       function loadOrder() {
         try {
           const raw = window.localStorage.getItem(SORT_KEY);
-          return raw === 'time' ? 'time' : 'no';
+          // By date is the default; a stored 'no' is the only way back.
+          return raw === 'no' ? 'no' : 'time';
         } catch (e) {
-          return 'no';
+          return 'time';
         }
       }
 
