@@ -588,13 +588,14 @@
       margin-bottom: 0;
     }
 
-    /* The ledger rows above the story: quieter than the prose, and the
+    /* The proof row above the story: quieter than the prose, and the
        code itself inverted so it reads as a key rather than a sentence. */
     .secret-meta {
       color: rgba(34, 33, 29, 0.4);
     }
 
     .secret-meta code {
+      margin-right: 0.75em;
       padding: 0 0.25em;
       background: var(--ink);
       color: #ffffff;
@@ -1386,11 +1387,18 @@
           ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
       }
 
-      function metaRow(label, valueNode) {
+      // One row of proof: the code that opens it (if any) then the date.
+      function metaRow(code, at) {
         const row = document.createElement('p');
         row.className = 'secret-meta';
-        row.appendChild(document.createTextNode(label));
-        row.appendChild(valueNode);
+        if (code !== null) {
+          const codeEl = document.createElement('code');
+          codeEl.textContent = code;
+          row.appendChild(codeEl);
+        }
+        const when = document.createElement('span');
+        when.textContent = formatStamp(at);
+        row.appendChild(when);
         return row;
       }
 
@@ -1447,15 +1455,8 @@
           const detail = document.createElement('div');
           detail.className = 'secret-detail';
 
-          // Two ledgers before the story: when it was found, and what
-          // opens it. s01 has no code, so it shows one row only.
-          detail.appendChild(metaRow('发现于：', document.createTextNode(formatStamp(rows[i].at))));
-          const code = codeFor(entry.no);
-          if (code !== null) {
-            const codeEl = document.createElement('code');
-            codeEl.textContent = code;
-            detail.appendChild(metaRow('神秘文本：', codeEl));
-          }
+          // Proof of the find before the story: code then date on one row.
+          detail.appendChild(metaRow(codeFor(entry.no), rows[i].at));
 
           const t = document.getElementById(entry.template);
           if (t) detail.appendChild(t.content.cloneNode(true));
