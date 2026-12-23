@@ -20,7 +20,7 @@
   <link rel="icon" type="image/svg+xml" href="public/favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="public/favicon.png">
   <link rel="apple-touch-icon" sizes="180x180" href="public/apple-touch-icon.png">
-  <link rel="preload" href="public/chillbitmap-7px.ttf?v=31bc5a82" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="public/chillbitmap-7px.ttf?v=ceb15d6b" as="font" type="font/ttf" crossorigin>
   <style>
     /*
      * The page is one painting on white paper: a ceiling on top, a floor at
@@ -32,7 +32,7 @@
 
     @font-face {
       font-family: "Chill Bitmap 7px";
-      src: url("public/chillbitmap-7px.ttf?v=31bc5a82") format("truetype");
+      src: url("public/chillbitmap-7px.ttf?v=ceb15d6b") format("truetype");
       font-weight: 400;
       font-style: normal;
       font-display: swap;
@@ -40,7 +40,7 @@
 
     @font-face {
       font-family: "Chill Bitmap 16px";
-      src: url("public/chillbitmap-16px.ttf?v=95b6b405") format("truetype");
+      src: url("public/chillbitmap-16px.ttf?v=44d012c0") format("truetype");
       font-weight: 400;
       font-style: normal;
       font-display: swap;
@@ -698,6 +698,58 @@
       color: rgba(34, 33, 29, 0.55);
     }
 
+    /* Two closes of a short sentence, not links that navigate: the
+       "|" between them is a border on the divider, not a character. */
+    .secrets-sort {
+      display: flex;
+      margin: 0 0 0.4rem;
+      padding: 0 0.25rem;
+      font-family: "Chill Bitmap 16px", monospace;
+      font-size: 16px;
+      line-height: 1.35;
+    }
+
+    .secrets-sort-btn {
+      padding: 0 0.5rem;
+      border: 0;
+      background: transparent;
+      font: inherit;
+      color: rgba(34, 33, 29, 0.4);
+      text-decoration: underline;
+      text-decoration-color: transparent;
+      text-underline-offset: 0.22em;
+      text-decoration-thickness: 1px;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: color 0.2s ease, text-decoration-color 0.2s ease;
+    }
+
+    .secrets-sort-btn:first-child {
+      padding-left: 0;
+    }
+
+    .secrets-sort-btn + .secrets-sort-btn {
+      border-left: 1px solid rgba(34, 33, 29, 0.2);
+    }
+
+    .secrets-sort-btn:hover,
+    .secrets-sort-btn:focus-visible {
+      color: var(--ink);
+      text-decoration-color: rgba(34, 33, 29, 0.45);
+    }
+
+    .secrets-sort-btn:focus-visible {
+      outline: 3px solid #f5d020;
+      outline-offset: 2px;
+      border-radius: 0.35rem;
+    }
+
+    .secrets-sort-btn[aria-pressed="true"] {
+      color: var(--ink);
+      text-decoration-color: var(--ink);
+      cursor: default;
+    }
+
     /* ---------- Portrait screens: stack the cast taller ---------- */
 
     @media (max-aspect-ratio: 4/5) {
@@ -850,6 +902,10 @@
           <p class="secrets-feedback" role="status"></p>
         </form>
         <p class="secrets-count" aria-live="polite"></p>
+        <p class="secrets-sort" role="group" aria-label="Sort secrets">
+          <button type="button" class="secrets-sort-btn" data-sort="time" aria-pressed="false">按时间</button>
+          <button type="button" class="secrets-sort-btn" data-sort="no" aria-pressed="true">按编号</button>
+        </p>
         <ul class="tracks secrets-found"></ul>
       </div>
     </div>
@@ -1194,8 +1250,14 @@
 
       const SECRETS_KEY = 'incidental-diy:secrets';
       const SEEN_KEY = 'incidental-diy:secrets-seen';
-      const found = [FIRST_SECRET.no];
+      const SORT_KEY = 'incidental-diy:sort';
+      // Discovery order is what "sort by time" needs, so each find carries
+      // a clock reading but keeps its own index: two finds inside the same
+      // millisecond still order the way they happened.
+      // { no, at } or, for finds recorded before timestamps existed, { no }.
+      const found = [{ no: FIRST_SECRET.no, at: Date.now() }];
       const seen = [];
+      let order = 'no';
 
       function loadSeen() {
         try {
@@ -1214,12 +1276,20 @@
         } catch (e) {}
       }
 
+      // Reads both shapes: bare numbers from earlier visits and
+      // { no, at } records from now on.
       function loadFound() {
         try {
           const raw = window.localStorage.getItem(SECRETS_KEY);
-          const nos = raw ? JSON.parse(raw) : [];
-          if (!Array.isArray(nos)) return [];
-          return nos.filter(function (n) { return typeof n === 'number'; });
+          const list = raw ? JSON.parse(raw) : [];
+          if (!Array.isArray(list)) return [];
+          return list.map(function (item) {
+            if (typeof item === 'number') return { no: item, at: null };
+            if (item && typeof item.no === 'number') {
+              return { no: item.no, at: typeof item.at === 'number' ? item.at : null };
+            }
+            return null;
+          }).filter(Boolean);
         } catch (e) {
           return [];
         }
@@ -1228,6 +1298,32 @@
       function saveFound() {
         try {
           window.localStorage.setItem(SECRETS_KEY, JSON.stringify(found));
+        } catch (e) {}
+      }
+
+      function foundFor(no) {
+        for (let i = 0; i < found.length; i++) {
+          if (found[i].no === no) return found[i];
+        }
+        return null;
+      }
+
+      function isFound(no) {
+        return foundFor(no) !== null;
+      }
+
+      function loadOrder() {
+        try {
+          const raw = window.localStorage.getItem(SORT_KEY);
+          return raw === 'time' ? 'time' : 'no';
+        } catch (e) {
+          return 'no';
+        }
+      }
+
+      function saveOrder() {
+        try {
+          window.localStorage.setItem(SORT_KEY, order);
         } catch (e) {}
       }
 
@@ -1243,17 +1339,43 @@
         return 's' + (no < 10 ? '0' : '') + no;
       }
 
-      // Always shown in number order, never discovery order: finding s03
-      // before s02 still lists s01, s03 until s02 shows up between them.
+      // Two orders are on offer: by number, so finding s03 before s02
+      // still slots s03 between s01 and s04, or by when each was found.
+      // Finds from before timestamps were recorded have no clock reading;
+      // they sink to the bottom of the time order but keep their order.
+      function orderedList() {
+        const rows = found.filter(function (f) { return entryFor(f.no) !== null; });
+        if (order === 'time') {
+          return rows.map(function (f, i) { return { f: f, i: i }; })
+            .sort(function (a, b) {
+              const at = a.f.at, bt = b.f.at;
+              if (at === null && bt === null) return a.i - b.i;
+              if (at === null) return 1;
+              if (bt === null) return -1;
+              return (at - bt) || (a.i - b.i);
+            })
+            .map(function (row) { return row.f; });
+        }
+        return rows.sort(function (a, b) { return a.no - b.no; });
+      }
+
+      function syncSortButtons() {
+        const buttons = modal.querySelectorAll('.secrets-sort-btn');
+        for (let i = 0; i < buttons.length; i++) {
+          buttons[i].setAttribute('aria-pressed', String(buttons[i].getAttribute('data-sort') === order));
+        }
+      }
+
       function renderList() {
         while (list.firstChild) list.removeChild(list.firstChild);
-        found.sort(function (a, b) { return a - b; });
-        for (let i = 0; i < found.length; i++) {
-          const entry = entryFor(found[i]);
+        const rows = orderedList();
+        for (let i = 0; i < rows.length; i++) {
+          const entry = entryFor(rows[i].no);
           if (!entry) continue;
           const li = document.createElement('li');
           const details = document.createElement('details');
           details.setAttribute('data-no', String(entry.no));
+          if (rows[i].at !== null) details.setAttribute('data-at', String(rows[i].at));
           const summary = document.createElement('summary');
           if (seen.indexOf(entry.no) === -1) {
             const badge = document.createElement('span');
@@ -1281,26 +1403,38 @@
         } else {
           count.textContent = '你已经找到了 ' + found.length + '/' + TOTAL_SECRETS + ' 个“秘密” :D';
         }
+        syncSortButtons();
       }
 
       function revealSecret(no) {
-        if (found.indexOf(no) !== -1) return false;
-        found.push(no);
+        if (isFound(no)) return false;
+        found.push({ no: no, at: Date.now() });
         saveFound();
         renderList();
         return true;
       }
 
-      // Restore secrets from previous visits.
+      // Restore secrets from previous visits, keeping discovery order.
       const saved = loadFound();
       for (let i = 0; i < saved.length; i++) {
-        if (entryFor(saved[i]) && found.indexOf(saved[i]) === -1) found.push(saved[i]);
+        if (entryFor(saved[i].no) && !isFound(saved[i].no)) found.push(saved[i]);
       }
+      order = loadOrder();
       const restoredSeen = loadSeen();
       for (let i = 0; i < restoredSeen.length; i++) {
         if (seen.indexOf(restoredSeen[i]) === -1) seen.push(restoredSeen[i]);
       }
       renderList();
+
+      modal.querySelector('.secrets-sort').addEventListener('click', function (e) {
+        const btn = e.target.closest('.secrets-sort-btn');
+        if (!btn) return;
+        const next = btn.getAttribute('data-sort');
+        if (next === order) return;
+        order = next;
+        saveOrder();
+        renderList();
+      });
 
       // Opening a secret's details retires its NEW badge for good.
       // (toggle does not bubble, so listen on the capture phase)
