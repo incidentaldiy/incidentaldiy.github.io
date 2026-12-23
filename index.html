@@ -256,11 +256,10 @@
       hyphens: auto;
     }
 
-    /* Three columns of names; on narrow screens the third wraps
-       below the first two. */
+    /* Four columns of names on every screen. */
     .thanks {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 0 1rem;
       margin: 0 0 1.6em;
       font-family: "Chill Bitmap 16px", monospace;
@@ -276,7 +275,7 @@
 
     @media (max-width: 600px) {
       .thanks {
-        grid-template-columns: repeat(2, 1fr);
+        gap: 0 0.5rem;
       }
     }
 
@@ -925,9 +924,15 @@
         </ul>
         <ul>
           <li>Lydia</li>
-          <li>Vyvian</li>
-          <li>Victoria</li>
+          <li>Chaos</li>
           <li>Joyce</li>
+        </ul>
+        <ul>
+          <li>Victoria</li>
+          <li>Vyvian</li>
+          <li>Jiangtao</li>
+          <li>Lero</li>
+          <li>Zhuye</li>
         </ul>
         <ul>
           <li>厌厌</li>
