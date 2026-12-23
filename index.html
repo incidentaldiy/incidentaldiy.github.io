@@ -883,9 +883,9 @@
     <article>
       <h1>Here lies ya hopes n dreams</h1>
       <h2>About Us</h2>
-      <p><span class="hopes-dreams" data-href="https://spongebob.fandom.com/wiki/One_Krabs_Trash?file=GPE40DVWEAAK_j0.jpg">Here lies ya hopes n dreams</span> 是来自深圳的三人慢核乐队，沉溺于 Karate 式清音与合唱的吉他音色，叠加 Duster 式平淡无奇的琶音片段，最终在 Dry Cleaning 式死盘人声中排列整齐。</p>
+      <p><span class="secret-link" data-href="https://spongebob.fandom.com/wiki/One_Krabs_Trash?file=GPE40DVWEAAK_j0.jpg">Here lies ya hopes n dreams</span> 是来自深圳的三人慢核乐队，沉溺于 Karate 式清音与合唱的吉他音色，叠加 Duster 式平淡无奇的琶音片段，最终在 Dry Cleaning 式死盘人声中排列整齐。</p>
       <p>贝斯/主唱：Anqur<br/>吉他：Levi<br/>鼓：智智</p>
-      <p><span class="hopes-dreams" data-href="https://spongebob.fandom.com/wiki/One_Krabs_Trash?file=GPE40DVWEAAK_j0.jpg">Here lies ya hopes n dreams</span> is a Shenzhen-based 3-piece slowcore band, desperately immersed in Karate-sque clean and chorus-textured guitar, layered with Duster-like minimal arpeggios, then eventually wired to the Dry Cleaning-style deadpan vocals.</p>
+      <p><span class="secret-link" data-href="https://spongebob.fandom.com/wiki/One_Krabs_Trash?file=GPE40DVWEAAK_j0.jpg">Here lies ya hopes n dreams</span> is a Shenzhen-based 3-piece slowcore band, desperately immersed in Karate-sque clean and chorus-textured guitar, layered with Duster-like minimal arpeggios, then eventually wired to the Dry Cleaning-style deadpan vocals.</p>
       <p>Bass/vocal: Anqur<br/>Guitar: Levi<br/>Drums: Zhizhi</p>
       <h2>Incidental</h2>
       <p>首张全长专辑《<a href="https://spongebob.fandom.com/wiki/List_of_incidental_characters#:~:text=Regular-,incidentals,-These" target="_blank" rel="noopener noreferrer">Incidental</a>》自主发行于 2027 年。专辑封面图由 <a href="https://xhslink.com/o/3D4jnHfWU44#:~:text=pipisnake333" target="_blank" rel="noopener noreferrer">王月LUNA</a> 手绘完成。专辑录制于成都的家中，由 <a href="https://banyanriver.bandcamp.com#:~:text=BanyanRiver" target="_blank" rel="noopener noreferrer">四四元</a> 在广州完成混音和母带制作。</p>
@@ -1145,26 +1145,26 @@
         if (window.sessionStorage.getItem(LEARNED_KEY)) fab.classList.add('learned');
       } catch (e) {}
 
-      // Once any song has played, every armed span in the bio quietly
+      // Once any song has played, every secret span in the bio quietly
       // becomes a link, all at the same moment. Each span carries its own
       // destination in data-href (a literal href attribute also works);
-      // spans without one fall back to the tombstone. Clicking any armed
+      // spans without one fall back to the site root. Clicking any armed
       // link unlocks the sponge (handled in the secrets script below),
       // and the armed state persists so the links survive reloads.
-      const EPITAPH_HREF = 'https://spongebob.fandom.com/wiki/One_Krabs_Trash?file=GPE40DVWEAAK_j0.jpg';
-      const ARMED_KEY = 'incidental-diy:epitaph-armed';
-      const epitaphs = document.querySelectorAll('.hopes-dreams');
-      let epitaphArmed = false;
+      const ARMED_KEY = 'incidental-diy:secret-links-armed';
+      const LEGACY_ARMED_KEY = 'incidental-diy:epitaph-armed';
+      const secretSpans = document.querySelectorAll('.secret-link');
+      let secretLinksArmed = false;
 
-      function armEpitaph() {
-        if (epitaphArmed || epitaphs.length === 0) return;
-        epitaphArmed = true;
+      function armSecretLinks() {
+        if (secretLinksArmed || secretSpans.length === 0) return;
+        secretLinksArmed = true;
         try { window.localStorage.setItem(ARMED_KEY, '1'); } catch (e) {}
-        for (let i = 0; i < epitaphs.length; i++) {
-          const span = epitaphs[i];
-          const href = span.getAttribute('data-href') || span.getAttribute('href') || EPITAPH_HREF;
+        for (let i = 0; i < secretSpans.length; i++) {
+          const span = secretSpans[i];
+          const href = span.getAttribute('data-href') || '/';
           const link = document.createElement('a');
-          link.className = 'hopes-dreams';
+          link.className = 'secret-link';
           link.href = href;
           link.target = '_blank';
           link.rel = 'noopener';
@@ -1174,7 +1174,8 @@
       }
 
       try {
-        if (window.localStorage.getItem(ARMED_KEY)) armEpitaph();
+        if (window.localStorage.getItem(ARMED_KEY) ||
+            window.localStorage.getItem(LEGACY_ARMED_KEY)) armSecretLinks();
       } catch (e) {}
 
       const tracksList = player.querySelector('.tracks');
@@ -1189,7 +1190,7 @@
         audio.preload = 'none';
         audio.addEventListener('play', function () {
           currentBtn.setAttribute('aria-pressed', 'true');
-          armEpitaph();
+          armSecretLinks();
           if (window.gtag) {
             gtag('event', 'play_track', { track: currentBtn.getAttribute('data-src') });
           }
@@ -1309,7 +1310,7 @@
       } catch (e) {}
 
       document.addEventListener('click', function (e) {
-        const link = e.target.closest('a.hopes-dreams');
+        const link = e.target.closest('a.secret-link');
         if (!link) return;
         document.documentElement.classList.add('secrets-unlocked');
         // Only the first reveal counts: clicking a tombstone again later
