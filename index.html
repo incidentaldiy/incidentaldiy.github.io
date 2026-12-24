@@ -200,12 +200,14 @@
       position: relative;
       z-index: 10;
       padding-top: 100vh;
+      padding-top: 100svh;
     }
 
     article {
       width: min(100% - 3rem, calc(var(--stage-w) - 4rem), 62ch);
       margin: 0 auto;
       padding: 30vh 0 34vh;
+      padding: 30svh 0 34svh;
     }
 
     article footer {
@@ -394,6 +396,7 @@
       width: min(100% - 3rem, 62ch);
       margin: 0 auto;
       padding: clamp(3rem, 10vh, 6rem) 0 clamp(5rem, 14vh, 8rem);
+      padding: clamp(3rem, 10svh, 6rem) 0 clamp(5rem, 14svh, 8rem);
     }
 
     .player-title {
@@ -1048,6 +1051,22 @@
       const CEIL_KEEP = 0.17;
       const FLOOR_KEEP = 0.19;
 
+      // iOS Safari's toolbar collapses and expands while you scroll, which
+      // changes the layout viewport height (vh/innerHeight) mid-gesture.
+      // The small viewport unit (svh) does not move, so the whole layout
+      // and the parallax maths read that instead: a hidden probe measures
+      // it once and only re-reads it when the width or svh really changes.
+      const svhProbe = document.createElement('div');
+      svhProbe.setAttribute('aria-hidden', 'true');
+      svhProbe.style.cssText = 'position:fixed;top:0;left:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none;';
+      let stableVh = 0;
+
+      function readStableVh() {
+        if (!svhProbe.parentNode) document.body.appendChild(svhProbe);
+        const h = svhProbe.getBoundingClientRect().height;
+        stableVh = h > 0 ? h : window.innerHeight;
+      }
+
       let vh = 0;
       let stageTop = 0;
       let stageBottom = 0;
@@ -1069,7 +1088,8 @@
       }
 
       function measure() {
-        vh = window.innerHeight;
+        readStableVh();
+        vh = stableVh;
         const rect = stage.getBoundingClientRect();
         stageTop = rect.top;
         stageBottom = rect.bottom;
@@ -1150,19 +1170,21 @@
 
       // iOS fires resize on every toolbar show/hide during a scroll, and
       // each one would re-run measure() — a synchronous full-document
-      // layout spike mid-scroll. Debounce it so only a settled size
-      // change pays for the measure, and skip the ones that keep the
-      // viewport the same size (e.g. only the visual viewport changed).
+      // layout spike mid-scroll. Debounce it so only a settled change
+      // pays for the measure, and skip the ones that only move the live
+      // viewport height: with layout and parallax on svh, a toolbar tick
+      // changes neither width nor svh and must not trigger a measure.
       // A forced call (load, fonts.ready) always measures, since the
       // text can reflow without the viewport changing.
       let lastW = 0;
-      let lastH = 0;
+      let lastStableH = 0;
       let resizeTimer = null;
 
       function doMeasure(force) {
-        if (!force && window.innerWidth === lastW && window.innerHeight === lastH) return;
+        readStableVh();
+        if (!force && window.innerWidth === lastW && stableVh === lastStableH) return;
         lastW = window.innerWidth;
-        lastH = window.innerHeight;
+        lastStableH = stableVh;
         measure();
         requestUpdate();
       }
@@ -1175,8 +1197,9 @@
         }, 150);
       }
 
+      readStableVh();
       lastW = window.innerWidth;
-      lastH = window.innerHeight;
+      lastStableH = stableVh;
       measure();
       update();
 
