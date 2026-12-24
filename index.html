@@ -92,7 +92,14 @@
 
     .layer {
       position: fixed;
-      inset: 0;
+      top: 0;
+      left: 0;
+      width: 100%;
+      /* svh, not inset: 0: on iOS Safari a fixed layer sized to the layout
+         viewport is resized on every toolbar tick during a scroll, which
+         repaints it. The small viewport height never moves. */
+      height: 100vh;
+      height: 100svh;
       pointer-events: none;
     }
 
@@ -131,6 +138,7 @@
       object-fit: cover;
       object-position: center;
       will-change: transform;
+      backface-visibility: hidden;
     }
 
     .ceil {
@@ -154,6 +162,7 @@
     .actor {
       position: absolute;
       will-change: transform;
+      backface-visibility: hidden;
     }
 
     .actor img {
@@ -189,8 +198,11 @@
     /* The bob is a welcome: it plays at the top of the page and holds
        still once the page has moved, resuming when you scroll back to
        the top. Pausing freezes mid-pose and resumes where it left off,
-       so there is no snap either way. */
-    html.is-scrolled .evil-girl img {
+       so there is no snap either way. The FAB's invert pulse is a
+       filter animation on a fixed element, so it holds during scroll
+       too. */
+    html.is-scrolled .evil-girl img,
+    html.is-scrolled .fab:not(.learned) .fab-glyph {
       animation-play-state: paused;
     }
 
