@@ -206,6 +206,27 @@
       animation-play-state: paused;
     }
 
+    /* Safari 26+ / Chrome 115+ run the whole parallax as a scroll-driven
+       animation on the compositor — no main-thread style writes during
+       scroll, which is what iOS Safari needed. The script generates the
+       keyframes (and the JS fallback stays for older browsers). */
+    @supports (animation-timeline: scroll()) {
+      .ceil {
+        animation: par-ceil linear both;
+        animation-timeline: scroll(root block);
+      }
+
+      .floor {
+        animation: par-floor linear both;
+        animation-timeline: scroll(root block);
+      }
+
+      .evil-girl {
+        animation: par-girl linear both;
+        animation-timeline: scroll(root block);
+      }
+    }
+
     /* ---------- The long text ---------- */
 
     main {
@@ -904,7 +925,7 @@
       if (off.includes('modals')) css.push('.player:not(.is-open),.secrets:not(.is-open){display:none!important}');
       if (off.includes('smooth')) css.push('body{-webkit-font-smoothing:auto!important;text-rendering:auto!important}');
       if (off.includes('promote')) css.push('.scenery img,.actor{will-change:auto!important;backface-visibility:visible!important}');
-      if (off.includes('parallax')) css.push('.ceil,.floor,.evil-girl{transform:none!important}');
+      if (off.includes('parallax')) css.push('.ceil,.floor,.evil-girl{animation:none!important;transform:none!important}');
       if (css.length) {
         const s = document.createElement('style');
         s.textContent = css.join('\n');
@@ -1184,6 +1205,16 @@
       const girl = document.querySelector('.evil-girl');
       const paragraphs = Array.prototype.slice.call(document.querySelectorAll('article h1, article h2, article h3, article h4, article h5, article h6, article p, article footer, article .thanks'));
 
+      // iOS Safari janks when the main thread writes transforms to fixed
+      // layers every frame during a scroll — the scrolling thread and the
+      // main thread fight over the commit. Safari 26+ / Chrome 115+ run
+      // the parallax as a scroll-driven animation on the compositor
+      // instead (no per-frame style writes); older browsers keep the JS
+      // path below.
+      const scrollDriven = !!(window.CSS && CSS.supports('animation-timeline: scroll()'));
+      const kfStyle = document.createElement('style');
+      kfStyle.setAttribute('data-parallax', '');
+
       // How much of each band stays on screen once the room has opened up.
       const CEIL_KEEP = 0.17;
       const FLOOR_KEEP = 0.19;
@@ -1210,6 +1241,8 @@
       let ceilH = 0;
       let floorH = 0;
       let maxScroll = 1;
+      let ceilTravel = 0;
+      let floorTravel = 0;
       let ticking = false;
       // Paragraph positions cached against the document; the scroll
       // handler reads these instead of touching layout.
@@ -1233,6 +1266,10 @@
         ceilH = ceil.offsetHeight;
         floorH = floor.offsetHeight;
         maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
+        // Total band travel, shared by update() and the scroll-driven
+        // keyframes.
+        ceilTravel = stageTop + ceilH - vh * CEIL_KEEP;
+        floorTravel = vh * (1 - FLOOR_KEEP) - (stageBottom - floorH);
 
         // Every paragraph's offset is cached against the document, so the
         // scroll handler below never has to read layout again. Reading a
@@ -1253,6 +1290,25 @@
           }
           tops[i] = top;
           heights[i] = paragraphs[i].offsetHeight;
+        }
+
+        // Scroll-driven mode: regenerate the keyframes from the measured
+        // travel distances and scroll range. Percentages of the scroll
+        // timeline (0-100%), so they need re-writing whenever the range
+        // changes; the chip values travel with them.
+        if (scrollDriven) {
+          if (!kfStyle.parentNode) document.head.appendChild(kfStyle);
+          const p2 = Math.min(100, (100 * (1.25 * vh)) / maxScroll);
+          const p1 = Math.min(p2 * 0.68, (100 * (0.85 * vh)) / maxScroll);
+          const kf =
+            '@keyframes par-ceil{0%{transform:translate3d(0,0px,0);animation-timing-function:cubic-bezier(0.45,0,0.55,1)}' +
+            p1.toFixed(3) + '%{transform:translate3d(0,' + (-ceilTravel).toFixed(1) + 'px,0)}' +
+            '100%{transform:translate3d(0,' + (-ceilTravel - vh * 0.04).toFixed(1) + 'px,0)}}' +
+            '@keyframes par-floor{0%{transform:translate3d(0,0px,0);animation-timing-function:cubic-bezier(0.45,0,0.55,1)}' +
+            p2.toFixed(3) + '%{transform:translate3d(0,' + floorTravel.toFixed(1) + 'px,0)}' +
+            '100%{transform:translate3d(0,' + (floorTravel + vh * 0.03).toFixed(1) + 'px,0)}}' +
+            '@keyframes par-girl{0%{transform:translate3d(0,0px,0)}100%{transform:translate3d(0,' + (-1.1 * maxScroll).toFixed(1) + 'px,0)}}';
+          if (kfStyle.textContent !== kf) kfStyle.textContent = kf;
         }
       }
 
@@ -1276,16 +1332,20 @@
         const floorOpen = ease(clamp01(scrollY / (vh * 1.25)));
         const rest = clamp01((scrollY - vh * 1.25) / Math.max(1, maxScroll - vh * 1.25));
 
-        const ceilTravel = stageTop + ceilH - vh * CEIL_KEEP;
-        const floorTravel = vh * (1 - FLOOR_KEEP) - (stageBottom - floorH);
         const ceilShift = -ceilTravel * ceilOpen - vh * 0.04 * rest;
         const floorShift = floorTravel * floorOpen + vh * 0.03 * rest;
 
-        ceil.style.transform = 'translate3d(0, ' + ceilShift.toFixed(1) + 'px, 0)';
-        floor.style.transform = 'translate3d(0, ' + floorShift.toFixed(1) + 'px, 0)';
+        // Scroll-driven mode skips these: the compositor moves the layers.
+        // The shifts still feed the reveal window below.
+        if (!scrollDriven) {
+          ceil.style.transform = 'translate3d(0, ' + ceilShift.toFixed(1) + 'px, 0)';
+          floor.style.transform = 'translate3d(0, ' + floorShift.toFixed(1) + 'px, 0)';
+        }
 
         // The creature rises off the top as the page scrolls; it keeps bobbing.
-        girl.style.transform = 'translate3d(0, ' + (-scrollY * 1.1).toFixed(1) + 'px, 0)';
+        if (!scrollDriven) {
+          girl.style.transform = 'translate3d(0, ' + (-scrollY * 1.1).toFixed(1) + 'px, 0)';
+        }
 
         // Paragraphs pop up only inside the clear window between the bands.
         const windowTop = stageTop + ceilH + ceilShift;
