@@ -79,7 +79,6 @@
       margin: 0;
       color: var(--ink);
       font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Times New Roman", serif;
-      overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
       text-rendering: optimizeLegibility;
     }
@@ -103,7 +102,19 @@
       top: calc((100vh - var(--stage-h)) / 2);
       width: var(--stage-w);
       height: var(--stage-h);
-      transform: translateX(-50%);
+      /* Centered with a margin rather than a transform: a transform here
+         would make the whole stage a stacking context / containing block
+         (and on iOS an extra compositing boundary) for no paint benefit. */
+      margin-left: calc(var(--stage-w) / -2);
+    }
+
+    /* svh does not move when the mobile toolbar shows/hides, so the
+       stage stays put during a scroll instead of re-measuring on each
+       toolbar resize. */
+    @supports (height: 1svh) {
+      .stage {
+        top: calc((100svh - var(--stage-h)) / 2);
+      }
     }
 
     /* ---------- Ceiling and floor: background, never gone ---------- */
@@ -149,7 +160,6 @@
       display: block;
       width: 100%;
       height: auto;
-      filter: drop-shadow(0 16px 22px rgba(0, 0, 0, 0.16));
     }
 
     /* The combined girl-and-faucet art sits centered on its 50%/50%
@@ -1138,21 +1148,49 @@
         }
       }
 
-      function onResize() {
+      // iOS fires resize on every toolbar show/hide during a scroll, and
+      // each one would re-run measure() — a synchronous full-document
+      // layout spike mid-scroll. Debounce it so only a settled size
+      // change pays for the measure, and skip the ones that keep the
+      // viewport the same size (e.g. only the visual viewport changed).
+      // A forced call (load, fonts.ready) always measures, since the
+      // text can reflow without the viewport changing.
+      let lastW = 0;
+      let lastH = 0;
+      let resizeTimer = null;
+
+      function doMeasure(force) {
+        if (!force && window.innerWidth === lastW && window.innerHeight === lastH) return;
+        lastW = window.innerWidth;
+        lastH = window.innerHeight;
         measure();
         requestUpdate();
       }
 
+      function onResize() {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(function () {
+          resizeTimer = null;
+          doMeasure(false);
+        }, 150);
+      }
+
+      lastW = window.innerWidth;
+      lastH = window.innerHeight;
       measure();
       update();
 
+      function forceMeasure() {
+        doMeasure(true);
+      }
+
       window.addEventListener('scroll', requestUpdate, { passive: true });
       window.addEventListener('resize', onResize);
-      window.addEventListener('load', onResize);
+      window.addEventListener('load', forceMeasure);
       // Bitmap fonts swap in late and reflow the article; re-measure once
       // they settle, or the cached paragraph offsets go stale.
       if (document.fonts && document.fonts.ready) {
-        document.fonts.ready.then(onResize);
+        document.fonts.ready.then(forceMeasure);
       }
     })();
 
@@ -1291,7 +1329,11 @@
       });
 
       placeCircle();
-      window.addEventListener('resize', placeCircle);
+      // Only while open: setOpen() places the circle when opening, and iOS
+      // fires resize on every toolbar move during a scroll.
+      window.addEventListener('resize', function () {
+        if (open) placeCircle();
+      });
     })();
 
     (function () {
@@ -1744,7 +1786,9 @@
       });
 
       placeCircle();
-      window.addEventListener('resize', placeCircle);
+      window.addEventListener('resize', function () {
+        if (open) placeCircle();
+      });
     })();
   </script>
 </body>
