@@ -176,13 +176,11 @@
       50%      { transform: translateY(11px); }
     }
 
-    /* While the page is actually scrolling, every infinite animation
-       holds still: the compositor spends its frame budget on the
-       scroll-driven transforms instead, and iOS momentum stays smooth.
-       Pausing freezes mid-pose and resumes where it left off once
-       scrolling settles, so there is no snap either way. */
-    html.is-scrolling .evil-girl img,
-    html.is-scrolling .fab:not(.learned) .fab-glyph {
+    /* The bob is a welcome: it plays at the top of the page and holds
+       still once the page has moved, resuming when you scroll back to
+       the top. Pausing freezes mid-pose and resumes where it left off,
+       so there is no snap either way. */
+    html.is-scrolled .evil-girl img {
       animation-play-state: paused;
     }
 
@@ -1096,6 +1094,11 @@
 
         const scrollY = window.scrollY || window.pageYOffset;
 
+        // The creature only bobs while the page is still at the top;
+        // any scroll down holds it still until you come back up. The
+        // class flips once per crossing, not per frame.
+        document.documentElement.classList.toggle('is-scrolled', scrollY > 0);
+
         // No layout reads in here: positions come from the offsets cached
         // by measure(), so this handler is pure writes and scrolling never
         // forces a synchronous layout.
@@ -1140,30 +1143,10 @@
         requestUpdate();
       }
 
-      // While scrolling, the html element carries .is-scrolling so the
-      // CSS holds the infinite bob and FAB pulse. The mark lingers a
-      // moment past the last scroll event, then the animations resume
-      // exactly where they froze.
-      let settleTimer = null;
-
-      function markScrolling() {
-        if (settleTimer === null) {
-          document.documentElement.classList.add('is-scrolling');
-        }
-        clearTimeout(settleTimer);
-        settleTimer = setTimeout(function () {
-          settleTimer = null;
-          document.documentElement.classList.remove('is-scrolling');
-        }, 180);
-      }
-
       measure();
       update();
 
-      window.addEventListener('scroll', function () {
-        markScrolling();
-        requestUpdate();
-      }, { passive: true });
+      window.addEventListener('scroll', requestUpdate, { passive: true });
       window.addEventListener('resize', onResize);
       window.addEventListener('load', onResize);
       // Bitmap fonts swap in late and reflow the article; re-measure once
