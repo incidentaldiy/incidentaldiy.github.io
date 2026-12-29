@@ -198,11 +198,11 @@
     /* The bob is a welcome: it plays at the top of the page and holds
        still once the page has moved, resuming when you scroll back to
        the top. Pausing freezes mid-pose and resumes where it left off,
-       so there is no snap either way. The FAB's invert pulse is a
-       filter animation on a fixed element, so it holds during scroll
-       too. */
-    html.is-scrolled .evil-girl img,
-    html.is-scrolled .fab:not(.learned) .fab-glyph {
+       so there is no snap either way. The FABs' invert pulse keeps
+       running while scrolled: the jank it was held for came from the
+       parallax's mid-scroll style writes, which the scroll-driven
+       animation above already removed. */
+    html.is-scrolled .evil-girl img {
       animation-play-state: paused;
     }
 
