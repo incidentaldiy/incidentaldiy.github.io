@@ -346,9 +346,16 @@
       right: clamp(2rem, 4vw, 3rem);
       bottom: clamp(2rem, 4vw, 3rem);
       z-index: 100;
-      display: block;
-      width: auto;
-      height: auto;
+      /* No native button rendering: iOS clips <button> content at the
+         border box, which shaved the emoji's right side. The 1.25em box
+         (48px at 2.4rem) also clears Apple's minimum touch target. */
+      appearance: none;
+      -webkit-appearance: none;
+      overflow: visible;
+      display: grid;
+      place-items: center;
+      width: 1.25em;
+      height: 1.25em;
       padding: 0;
       border: 0;
       background: transparent;
@@ -360,10 +367,18 @@
       transition: transform 0.2s ease;
     }
 
+    /* Apple Color Emoji ink runs past the glyph's advance width, and a
+       filter clips at its element's border box — the unlearned invert
+       pulse was shaving the emoji's right edge on iOS. Pad the box so
+       the ink sits inside its own filter region. */
+    .fab-glyph {
+      display: inline-block;
+      padding: 0.06em 0.09em;
+    }
+
     /* Until the first click has "taught" the user what it is, the glyph
        slowly pulses its colors into a negative and back. */
     .fab:not(.learned) .fab-glyph {
-      display: inline-block;
       animation: fab-invert 2.4s ease-in-out infinite;
     }
 
