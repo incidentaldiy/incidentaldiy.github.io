@@ -1981,7 +1981,10 @@
       // for equal times. Only this visit sees it.
       if (svCheats) {
         const cheatedAt = Date.now();
-        for (const [i, entry] of Object.entries(SECRET_CODES)) {
+        // values().entries(), not entries(): the latter's index is a
+        // string key, and cheatedAt + "0" would concatenate into a
+        // numeric string that new Date() cannot parse.
+        for (const [i, entry] of Object.values(SECRET_CODES).entries()) {
           if (!isFound(entry.no)) found.push({ no: entry.no, at: cheatedAt + i });
         }
       }
