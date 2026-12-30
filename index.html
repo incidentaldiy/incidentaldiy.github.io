@@ -1590,6 +1590,13 @@
         }
       } catch (e) {}
 
+      // ?sv-cheats=1 is a read-only dev hatch: it marks every secret found
+      // and shows the sponge even when the list was never unlocked, but
+      // writes nothing back, so a reload without the parameter brings the
+      // real save back untouched.
+      const svCheats = new URLSearchParams(window.location.search).get('sv-cheats') === '1';
+      if (svCheats) document.documentElement.classList.add('secrets-unlocked');
+
       document.addEventListener('click', function (e) {
         const link = e.target.closest('a.secret-link');
         if (!link) return;
@@ -1604,7 +1611,9 @@
         const first = foundFor(FIRST_SECRET.no);
         if (first && first.at === null) {
           first.at = unlockedAt;
-          saveFound();
+          // The cheat keeps the batch it injected out of the save; the
+          // clicked tombstone still unlocks the list for real.
+          if (!svCheats) saveFound();
           renderList();
         }
         try { window.localStorage.setItem(UNLOCKED_KEY, JSON.stringify({ at: unlockedAt })); } catch (err) {}
@@ -1966,6 +1975,14 @@
       for (let i = 0; i < restoredSeen.length; i++) {
         if (seen.indexOf(restoredSeen[i]) === -1) seen.push(restoredSeen[i]);
       }
+      // The cheat batch is stamped in one go so the time order leads with
+      // it; only this visit sees it.
+      if (svCheats) {
+        const cheatedAt = Date.now();
+        for (const code in SECRET_CODES) {
+          if (!isFound(SECRET_CODES[code].no)) found.push({ no: SECRET_CODES[code].no, at: cheatedAt });
+        }
+      }
       renderList();
 
       modal.querySelector('.secrets-sort').addEventListener('click', function (e) {
@@ -1986,7 +2003,7 @@
         const no = parseInt(details.getAttribute('data-no'), 10);
         if (isNaN(no) || seen.indexOf(no) !== -1) return;
         seen.push(no);
-        saveSeen();
+        if (!svCheats) saveSeen();
         const badge = details.querySelector('.secret-new');
         if (badge) badge.parentNode.removeChild(badge);
       }, true);
