@@ -1975,12 +1975,14 @@
       for (let i = 0; i < restoredSeen.length; i++) {
         if (seen.indexOf(restoredSeen[i]) === -1) seen.push(restoredSeen[i]);
       }
-      // The cheat batch is stamped in one go so the time order leads with
-      // it; only this visit sees it.
+      // The cheat batch is stamped so the time order reads 21 -> 2 with
+      // s01 trailing: each pushed secret gets a later stamp than the one
+      // before it, instead of leaning on the sort's array-index tiebreak
+      // for equal times. Only this visit sees it.
       if (svCheats) {
         const cheatedAt = Date.now();
-        for (const code in SECRET_CODES) {
-          if (!isFound(SECRET_CODES[code].no)) found.push({ no: SECRET_CODES[code].no, at: cheatedAt });
+        for (const [i, entry] of Object.entries(SECRET_CODES)) {
+          if (!isFound(entry.no)) found.push({ no: entry.no, at: cheatedAt + i });
         }
       }
       renderList();
