@@ -1607,10 +1607,10 @@
         }
       } catch (e) {}
 
-      // ?sv-cheats=1 is a read-only dev hatch: it marks every secret found
-      // and shows the sponge even when the list was never unlocked, but
-      // writes nothing back, so a reload without the parameter brings the
-      // real save back untouched.
+      // ?sv-cheats=1 marks every secret found and shows the sponge even
+      // when the list was never unlocked, saving the batch like real
+      // finds: a reload keeps the full unlock with or without the
+      // parameter.
       const svCheats = new URLSearchParams(window.location.search).get('sv-cheats') === '1';
       if (svCheats) document.documentElement.classList.add('secrets-unlocked');
 
@@ -1628,9 +1628,7 @@
         const first = foundFor(FIRST_SECRET.no);
         if (first && first.at === null) {
           first.at = unlockedAt;
-          // The cheat keeps the batch it injected out of the save; the
-          // clicked tombstone still unlocks the list for real.
-          if (!svCheats) saveFound();
+          saveFound();
           renderList();
         }
         try { window.localStorage.setItem(UNLOCKED_KEY, JSON.stringify({ at: unlockedAt })); } catch (err) {}
@@ -1992,18 +1990,27 @@
       for (let i = 0; i < restoredSeen.length; i++) {
         if (seen.indexOf(restoredSeen[i]) === -1) seen.push(restoredSeen[i]);
       }
-      // The cheat batch is stamped so the time order reads 21 -> 2 with
+      // The cheat stamps the batch so the time order reads 21 -> 2 with
       // s01 trailing: each pushed secret gets a later stamp than the one
       // before it, instead of leaning on the sort's array-index tiebreak
-      // for equal times. Only this visit sees it.
+      // for equal times. The batch is saved like real finds, and the
+      // sponge's unlock time is recorded when the save didn't have one,
+      // so future visits keep the full unlock.
       if (svCheats) {
         const cheatedAt = Date.now();
+        if (unlockedAt === null) {
+          unlockedAt = cheatedAt;
+          try { window.localStorage.setItem(UNLOCKED_KEY, JSON.stringify({ at: unlockedAt })); } catch (err) {}
+        }
+        const first = foundFor(FIRST_SECRET.no);
+        if (first && first.at === null) first.at = unlockedAt;
         // values().entries(), not entries(): the latter's index is a
         // string key, and cheatedAt + "0" would concatenate into a
         // numeric string that new Date() cannot parse.
         for (const [i, entry] of Object.values(SECRET_CODES).entries()) {
           if (!isFound(entry.no)) found.push({ no: entry.no, at: cheatedAt + i });
         }
+        saveFound();
       }
       renderList();
 
@@ -2025,7 +2032,7 @@
         const no = parseInt(details.getAttribute('data-no'), 10);
         if (isNaN(no) || seen.indexOf(no) !== -1) return;
         seen.push(no);
-        if (!svCheats) saveSeen();
+        saveSeen();
         const badge = details.querySelector('.secret-new');
         if (badge) badge.parentNode.removeChild(badge);
       }, true);
